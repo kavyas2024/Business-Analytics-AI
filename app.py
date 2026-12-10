@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question
 from deck_generator import create_pitch_deck
+from adaptive_atmosphere import apply_adaptive_atmosphere
 
 st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide")
 THEMES = {
@@ -81,6 +82,7 @@ df.columns = _unique_headers(df.columns)
 
 if df.empty:
     st.error("This dataset contains no rows."); st.stop()
+apply_adaptive_atmosphere(df)
 report=analyse_dataset(df,source_name); summary=make_summary(report)
 st.caption(f"Source: {source_name} · {len(df):,} rows · {len(df.columns):,} columns")
 overview,explore,insights,forecast,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","Ask your data","3D lab","Pitch deck"])
