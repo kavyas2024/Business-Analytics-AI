@@ -44,8 +44,9 @@ if upload is None and not st.session_state.get("workspace_entered", False) and n
     st.markdown("<div style='height:12px'></div>",unsafe_allow_html=True)
     left,right=st.columns([1,2])
     with left:
-        if st.button("✦ Enter analytics workspace",type="primary",use_container_width=True):
+        if st.button("✦ Launch the live demo",type="primary",use_container_width=True):
             st.session_state.workspace_entered=True
+            st.session_state.demo=True
             st.rerun()
     with right:
         st.caption("Your workspace opens with the synthetic retail demo, or upload your own Excel/CSV file from the sidebar.")
