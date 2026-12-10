@@ -1,5 +1,37 @@
-# Business Analytics AI
+# Business Analytics AI — v0.3.1
 
-From Raw Data to Business Decisions.
+**From Raw Data to Business Decisions.**
 
-Project source package and automated setup are being added. See the application files after the setup workflow completes.
+A Streamlit decision-intelligence prototype that turns uploaded CSV/Excel data into a structured analytical workflow.
+
+## Capabilities
+- CSV and Excel upload plus synthetic retail demo
+- Three visual identities: Futuristic Dark, Luxury Professional, Modern Minimal
+- Dataset profiling, quality checks and verified descriptive facts
+- Heuristic business KPI detection (revenue, profit, cost, quantity, orders, customers)
+- IQR-based statistical outlier flags with evidence and row references
+- Transparent linear-trend forecast with chronological holdout MAE compared to a naive baseline
+- Deterministic Ask Your Data for common descriptive questions
+- Interactive 2D exploration and conditional true 3D scatter
+- Editable PowerPoint decision presentation
+- Five regression tests and GitHub Actions CI
+
+## Run locally
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Important limitations
+- KPI detection is based on column names and numeric types; verify units and definitions.
+- Outliers are statistical flags, not confirmed errors or fraud.
+- Forecasting is a simple linear baseline, not a production forecasting system. It does not model seasonality, causal drivers or external events. A forecast is withheld when the data is too short.
+- Ask Your Data supports common descriptive questions and is not an LLM-powered open-ended analyst.
+- No user data is sent to an external AI service by this version.
+- Use anonymised/non-confidential data in public deployments.
+
+## Deployment
+Deploy this repository as a Streamlit Community Cloud app with `app.py` as the main file. Keep secrets out of source control. Test with a representative, non-sensitive dataset before sharing publicly.
+
+## Quality checks
+Run regression tests with `python -m unittest discover -s tests -v`. GitHub Actions runs them on pushes and pull requests.
