@@ -17,12 +17,40 @@ with st.sidebar:
     st.caption("Use synthetic or anonymised data. Avoid uploading confidential information to a public deployment.")
 bg,fg,accent,accent2=THEMES[theme]
 st.markdown(f"""<style>
-.stApp{{background:{bg};color:{fg}}}
-.hero{{padding:28px;border:1px solid {accent};border-radius:22px;background:linear-gradient(120deg,{bg},{accent}22);margin-bottom:18px}}
-.hero h1,.hero p{{color:{fg}}}
-div[data-testid="stMetric"]{{background:{accent}12;border:1px solid {accent}66;padding:14px;border-radius:15px}}
+.stApp{{background:radial-gradient(ellipse at 12% 8%,{accent}30 0%,transparent 34%),radial-gradient(ellipse at 88% 18%,{accent2}25 0%,transparent 32%),linear-gradient(145deg,{bg} 0%,{bg} 55%,{accent}12 100%);background-attachment:fixed;color:{fg}}}
+.stApp:before{{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:linear-gradient({accent}18 1px,transparent 1px),linear-gradient(90deg,{accent}18 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 88%)}}
+.block-container{{position:relative;z-index:1;padding-top:2rem;max-width:1440px}}
+.hero{{position:relative;overflow:hidden;padding:clamp(28px,5vw,64px);border:1px solid {accent}88;border-radius:28px;background:linear-gradient(115deg,{bg}F2 0%,{accent}26 52%,{accent2}22 100%);box-shadow:0 22px 70px {accent}20;margin-bottom:22px}}
+.hero:after{{content:"✦";position:absolute;right:7%;top:8%;font-size:clamp(100px,18vw,230px);line-height:1;color:{accent};opacity:.16;transform:rotate(14deg);text-shadow:0 0 50px {accent}}}
+.hero small{{letter-spacing:.18em;font-weight:700;color:{accent}}}
+.hero h1,.hero p{{color:{fg};position:relative;z-index:1}}
+.hero h1{{font-size:clamp(2rem,5vw,4.2rem);line-height:1.05;max-width:850px;margin:.6rem 0}}
+.hero p{{font-size:1.1rem;max-width:680px;opacity:.86}}
+.welcome-card{{height:100%;padding:22px;border:1px solid {accent}55;border-radius:20px;background:linear-gradient(145deg,{accent}18,{bg}CC);box-shadow:0 12px 34px {accent}12}}
+.welcome-kicker{{font-size:.75rem;letter-spacing:.12em;color:{accent};font-weight:750}}
+.welcome-title{{font-size:1.35rem;font-weight:750;color:{fg};margin:.45rem 0}}
+.welcome-copy{{color:{fg};opacity:.78;font-size:.94rem;line-height:1.5}}
+div[data-testid="stMetric"]{{background:linear-gradient(145deg,{accent}20,{bg}CC);border:1px solid {accent}66;padding:14px;border-radius:15px;box-shadow:0 8px 28px {accent}12}}
 div[data-testid="stTabs"] button{{font-weight:650}}
+.stButton>button{{border-radius:12px;border:1px solid {accent}99;min-height:2.8rem}}
 </style>""",unsafe_allow_html=True)
+
+if upload is None and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
+    st.markdown(f'<section class="hero"><small>✦ BUSINESS ANALYTICS AI · INTELLIGENCE, REIMAGINED</small><h1>See the story behind your data.</h1><p>Turn spreadsheets into clear business facts, interactive visualisations, practical recommendations and presentation-ready stories.</p><div style="margin-top:24px;color:{accent};font-weight:700">UPLOAD · UNDERSTAND · VISUALISE · DECIDE</div></section>',unsafe_allow_html=True)
+    c1,c2,c3=st.columns(3)
+    with c1: st.markdown('<div class="welcome-card"><div class="welcome-kicker">01 · DISCOVER</div><div class="welcome-title">Automatic analysis</div><div class="welcome-copy">Profile your data, calculate key measures and surface patterns without building charts manually.</div></div>',unsafe_allow_html=True)
+    with c2: st.markdown('<div class="welcome-card"><div class="welcome-kicker">02 · UNDERSTAND</div><div class="welcome-title">Evidence-led insights</div><div class="welcome-copy">Separate verified facts from statistical flags, explanations and suggested next steps.</div></div>',unsafe_allow_html=True)
+    with c3: st.markdown('<div class="welcome-card"><div class="welcome-kicker">03 · PRESENT</div><div class="welcome-title">Decision-ready stories</div><div class="welcome-copy">Explore interactive dashboards and generate an editable PowerPoint pitch deck.</div></div>',unsafe_allow_html=True)
+    st.markdown("<div style='height:12px'></div>",unsafe_allow_html=True)
+    left,right=st.columns([1,2])
+    with left:
+        if st.button("✦ Enter analytics workspace",type="primary",use_container_width=True):
+            st.session_state.workspace_entered=True
+            st.rerun()
+    with right:
+        st.caption("Your workspace opens with the synthetic retail demo, or upload your own Excel/CSV file from the sidebar.")
+    st.stop()
+
 st.markdown(f'<div class="hero"><small>DECISION INTELLIGENCE WORKSPACE · {theme.upper()}</small><h1>From raw data to business decisions.</h1><p>Discover the signal. Validate the evidence. Decide what to do next.</p></div>',unsafe_allow_html=True)
 
 if upload is None:
