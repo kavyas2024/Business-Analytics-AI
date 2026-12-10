@@ -37,6 +37,19 @@ else:
         source_name=upload.name
     except Exception as e:
         st.error(f"Unable to read file: {e}"); st.stop()
+# Make duplicate spreadsheet/CSV headers unique so pandas always returns a Series per field.
+def _unique_headers(columns):
+    seen = {}
+    names = []
+    for raw in columns:
+        name = str(raw).strip() or "Unnamed"
+        count = seen.get(name, 0)
+        seen[name] = count + 1
+        names.append(name if count == 0 else f"{name}_{count + 1}")
+    return names
+
+df.columns = _unique_headers(df.columns)
+
 if df.empty:
     st.error("This dataset contains no rows."); st.stop()
 report=analyse_dataset(df,source_name); summary=make_summary(report)
@@ -66,10 +79,17 @@ with explore:
     st.subheader("Explore the underlying data")
     st.dataframe(df.head(500),use_container_width=True,hide_index=True)
     if report["dates"] and report["numeric"]:
-        x=st.selectbox("Date field",report["dates"]); y=st.selectbox("Measure",report["numeric"])
-        temp=df[[x,y]].copy(); temp[x]=pd.to_datetime(temp[x],errors="coerce"); temp[y]=pd.to_numeric(temp[y],errors="coerce")
-        temp=temp.dropna().sort_values(x)
-        if not temp.empty: st.plotly_chart(px.line(temp,x=x,y=y,markers=True,title=f"{y} over time"),use_container_width=True)
+        x=st.selectbox("Date field",report["dates"])
+        measure_options=[field for field in report["numeric"] if field not in report["dates"]] or report["numeric"]
+        y=st.selectbox("Measure",measure_options)
+        if x != y:
+            temp=pd.DataFrame({"_date":df[x].copy(),"_value":df[y].copy()})
+            temp["_date"]=pd.to_datetime(temp["_date"],errors="coerce")
+            temp["_value"]=pd.to_numeric(temp["_value"],errors="coerce")
+            temp=temp.dropna().sort_values("_date")
+            if not temp.empty: st.plotly_chart(px.line(temp,x="_date",y="_value",markers=True,title=f"{y} over time"),use_container_width=True)
+        else:
+            st.info("Choose a date field and a different numeric measure to draw a trend chart.")
     if report["categories"] and report["numeric"]:
         x=st.selectbox("Segment field",report["categories"]); y=st.selectbox("Segment measure",report["numeric"],key="segment_measure")
         grouped=df.groupby(x,dropna=False)[y].sum().sort_values(ascending=False).head(20).reset_index()
@@ -109,9 +129,11 @@ with forecast:
             m3.metric("Baseline comparison","Trend wins" if result["beats_naive"] else "Naive wins")
             fc=pd.DataFrame(result["future"])
             st.dataframe(fc,use_container_width=True,hide_index=True)
-            hist=df[[dc,mc]].copy(); hist[dc]=pd.to_datetime(hist[dc],errors="coerce"); hist[mc]=pd.to_numeric(hist[mc],errors="coerce")
-            hist=hist.dropna().sort_values(dc)
-            st.plotly_chart(px.scatter(hist,x=dc,y=mc,title="Historical observations"),use_container_width=True)
+            hist=pd.DataFrame({"_date":df[dc].copy(),"_value":df[mc].copy()})
+            hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
+            hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
+            hist=hist.dropna().sort_values("_date")
+            st.plotly_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations"),use_container_width=True)
             st.warning(result["warning"])
         else: st.info(result["reason"])
     else: st.info("Forecasting needs at least one recognised date field and one numeric measure.")
