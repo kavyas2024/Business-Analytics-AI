@@ -55,13 +55,18 @@ def detect_anomalies(df, numeric):
 
 def build_forecast(df, date_col, metric, periods=3):
     """Simple transparent linear-trend forecast with chronological holdout comparison to a naive baseline."""
-    temp=df[[date_col,metric]].copy()
-    temp[date_col]=pd.to_datetime(temp[date_col],errors="coerce")
-    temp[metric]=pd.to_numeric(temp[metric],errors="coerce")
-    temp=temp.dropna().sort_values(date_col)
+    if date_col == metric:
+        return {"available":False,"reason":"Choose a date field and a different numeric measure for forecasting."}
+    if date_col not in df.columns or metric not in df.columns:
+        return {"available":False,"reason":"The selected date or measure field is not present in the dataset."}
+    # Use fresh internal labels so duplicate source headers cannot confuse pandas.
+    temp=pd.DataFrame({"_forecast_date":df[date_col].copy(),"_forecast_value":df[metric].copy()})
+    temp["_forecast_date"]=pd.to_datetime(temp["_forecast_date"],errors="coerce")
+    temp["_forecast_value"]=pd.to_numeric(temp["_forecast_value"],errors="coerce")
+    temp=temp.dropna().sort_values("_forecast_date")
     if len(temp)<12: return {"available":False,"reason":"At least 12 dated observations are needed for a basic holdout-tested forecast."}
-    freq="MS" if temp[date_col].dt.day.nunique()==1 else "D"
-    series=temp.set_index(date_col)[metric].resample(freq).sum().dropna()
+    freq="MS" if temp["_forecast_date"].dt.day.nunique()==1 else "D"
+    series=temp.set_index("_forecast_date")["_forecast_value"].resample(freq).sum().dropna()
     if len(series)<12: return {"available":False,"reason":"At least 12 non-empty time periods are needed after aggregation."}
     values=series.astype(float).values
     split=max(8,int(len(values)*.8))
