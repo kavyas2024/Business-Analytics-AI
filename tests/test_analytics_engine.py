@@ -33,6 +33,10 @@ class AnalyticsEngineTests(unittest.TestCase):
     def test_short_forecast_is_withheld(self):
         r=build_forecast(self.df.head(5),"Order Date","Revenue",2)
         self.assertFalse(r["available"])
+    def test_forecast_rejects_same_date_and_measure(self):
+        r=build_forecast(self.df,"Revenue","Revenue",2)
+        self.assertFalse(r["available"])
+        self.assertIn("different numeric measure",r["reason"])
     def test_outlier_flag(self):
         d=self.df.copy()
         d.loc[17,"Revenue"]=5000
