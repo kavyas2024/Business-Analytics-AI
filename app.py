@@ -119,7 +119,11 @@ with forecast:
     st.write("A transparent linear-trend baseline is evaluated against a naive last-value forecast before future estimates are shown.")
     if report["dates"] and report["numeric"]:
         dc=st.selectbox("Time field",report["dates"],key="fc_date")
-        mc=st.selectbox("Measure to forecast",report["numeric"],key="fc_metric")
+        forecast_measures=[field for field in report["numeric"] if field != dc] or [field for field in report["numeric"] if field not in report["dates"]]
+        if not forecast_measures:
+            st.info("Forecasting needs a numeric measure that is different from the selected date field.")
+            st.stop()
+        mc=st.selectbox("Measure to forecast",forecast_measures,key="fc_metric")
         periods=st.slider("Periods ahead",1,12,3)
         result=build_forecast(df,dc,mc,periods)
         if result["available"]:
