@@ -1,0 +1,21 @@
+Order Date,Region,Product,Customer Segment,Revenue,Profit,Units Sold,Marketing Spend
+2026-01-05,North,Alpha,Consumer,12500,2600,125,1100
+2026-01-12,South,Beta,Corporate,9800,1800,98,900
+2026-02-03,East,Gamma,Consumer,14300,3100,143,1200
+2026-02-14,West,Alpha,Small Business,11200,2100,112,1000
+2026-03-02,North,Beta,Corporate,15800,3400,158,1300
+2026-03-18,South,Gamma,Consumer,8700,1250,87,950
+2026-04-04,East,Alpha,Small Business,17100,3900,171,1450
+2026-04-19,West,Beta,Consumer,13200,2450,132,1050
+2026-05-06,North,Gamma,Corporate,18900,4200,189,1550
+2026-05-22,South,Alpha,Small Business,9200,1450,92,980
+2026-06-09,East,Beta,Consumer,20500,4700,205,1650
+2026-06-25,West,Gamma,Corporate,14600,2800,146,1150
+2026-07-08,North,Alpha,Consumer,21800,5100,218,1750
+2026-07-21,South,Beta,Corporate,10100,1550,101,1020
+2026-08-11,East,Gamma,Small Business,23100,5500,231,1850
+2026-08-27,West,Alpha,Consumer,15400,2950,154,1220
+2026-09-03,North,Beta,Corporate,24200,5900,242,1950
+2026-09-19,South,Gamma,Consumer,8900,1200,89,940
+2026-10-07,East,Alpha,Small Business,25600,6100,256,2050
+2026-10-23,West,Beta,Corporate,16800,3250,168,1350
