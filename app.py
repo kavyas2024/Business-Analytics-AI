@@ -273,9 +273,8 @@ with calculations:
                 if isinstance(ratio, pd.DataFrame):
                     st.dataframe(ratio, use_container_width=True, hide_index=True)
                 else:
-                    valid = ratio.dropna()
-                    st.metric("Calculated ratio", f"{valid.mean():,.4f}" if len(valid) else "Not available")
-                    st.caption(f"{len(valid):,} valid row-level results · zero denominators are excluded.")
+                    st.metric("Calculated ratio", f"{ratio:,.4f}" if ratio is not None else "Not available")
+                    st.caption("Overall ratio is calculated from the sum of the numerator divided by the sum of the denominator. A zero or missing denominator is reported as unavailable.")
             except Exception as exc:
                 st.error(str(exc))
 
