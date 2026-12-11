@@ -63,6 +63,15 @@ if uploads:
     st.markdown("### Bulk intake queue")
     status_rows = [{"File": item["name"], "Status": item["status"], "Rows": item["rows"], "Columns": item["columns"], "Details": item["error"] or "Validated"} for item in intake]
     st.dataframe(pd.DataFrame(status_rows), use_container_width=True, hide_index=True)
+    st.markdown("#### Individual file analytics")
+    for item in ready:
+        with st.expander(f"{item['name']} · {item['rows']:,} rows × {item['columns']:,} columns"):
+            individual = analyse_dataset(item["frame"], item["name"])
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Missing cells", f"{individual['missing']:,}")
+            m2.metric("Duplicate rows", f"{individual['duplicates']:,}")
+            m3.metric("Detected measures", f"{len(individual['kpis']):,}")
+            st.write(make_summary(individual))
     ready = [(item["name"], item["frame"]) for item in intake if item["status"] == "Ready"]
     if not ready:
         st.error("No files passed validation. Correct the failed files and upload again.")
