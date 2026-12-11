@@ -53,6 +53,17 @@ class CalculationEngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_formula(self.df, "Unknown + 1")
 
+    def test_infinite_values_are_treated_as_missing(self):
+        data = self.df.copy()
+        data.loc[0, "Revenue"] = float("inf")
+        self.assertEqual(calculate_metric(data, "Revenue", "Sum"), 350.0)
+        self.assertEqual(calculate_metric(data, "Revenue", "Count"), 3)
+
+    def test_ratio_rejects_non_finite_multiplier(self):
+        for multiplier in (float("inf"), float("-inf"), float("nan")):
+            with self.assertRaisesRegex(ValueError, "finite number"):
+                calculate_ratio(self.df, "Profit", "Revenue", multiplier=multiplier)
+
     def test_large_business_values(self):
         large = pd.DataFrame({
             "Revenue": [1_250_000_000_000.0, 2_750_000_000_000.0],

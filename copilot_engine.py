@@ -87,6 +87,8 @@ class DataFrameHistory:
 
     @classmethod
     def start(cls, df: pd.DataFrame, max_entries: int = 10):
+        if not isinstance(max_entries, int) or isinstance(max_entries, bool) or max_entries < 1:
+            raise ValueError("History must retain at least one snapshot.")
         return cls([df.copy(deep=True)], 0, max_entries)
 
     @property
@@ -94,6 +96,8 @@ class DataFrameHistory:
         return self.frames[self.index].copy(deep=True)
 
     def commit(self, df: pd.DataFrame):
+        if not self.frames or self.max_entries < 1:
+            raise ValueError("History must retain at least one snapshot.")
         self.frames = self.frames[:self.index+1]
         self.frames.append(df.copy(deep=True))
         if len(self.frames) > self.max_entries:

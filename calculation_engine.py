@@ -27,7 +27,7 @@ _UNARY = {ast.UAdd: lambda x: x, ast.USub: lambda x: -x}
 def _numeric_series(df, field):
     if field not in df.columns:
         raise ValueError(f"Field not found: {field}")
-    values = pd.to_numeric(df[field], errors="coerce")
+    values = pd.to_numeric(df[field], errors="coerce").replace([np.inf, -np.inf], np.nan)
     if values.notna().sum() == 0:
         raise ValueError(f"Field '{field}' has no usable numeric values.")
     return values
@@ -56,12 +56,18 @@ def calculate_ratio(df, numerator, denominator, multiplier=100.0, group_by=None)
     """Compute a ratio with explicit zero-denominator handling."""
     top = _numeric_series(df, numerator)
     bottom = _numeric_series(df, denominator)
+    try:
+        multiplier = float(multiplier)
+    except (TypeError, ValueError):
+        raise ValueError("Scale multiplier must be a finite number.")
+    if not np.isfinite(multiplier):
+        raise ValueError("Scale multiplier must be a finite number.")
     if group_by:
         if group_by not in df.columns:
             raise ValueError(f"Grouping field not found: {group_by}")
         work = pd.DataFrame({"_top": top, "_bottom": bottom, "_group": df[group_by]})
         grouped = work.groupby("_group", dropna=False)[["_top", "_bottom"]].sum(min_count=1)
-        result = (grouped["_top"] / grouped["_bottom"].replace(0, np.nan)) * float(multiplier)
+        result = (grouped["_top"] / grouped["_bottom"].replace(0, np.nan)) * multiplier
         return result.rename("Result").reset_index().rename(columns={"_group": group_by})
     denominator_total = bottom.sum(min_count=1)
     numerator_total = top.sum(min_count=1)
