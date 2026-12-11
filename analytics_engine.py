@@ -24,12 +24,17 @@ def _date_columns(df):
 def _numeric_columns(df):
     return [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]) and df[c].nunique(dropna=True)>1]
 
+
+def _finite_numeric(values):
+    """Coerce numeric values and treat positive/negative infinity as missing."""
+    return pd.to_numeric(values, errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
+
 def detect_kpis(df, numeric):
     found=[]
     for kind, terms in METRIC_TERMS.items():
         matches=[c for c in numeric if any(t in str(c).lower() for t in terms)]
         for c in matches[:2]:
-            s=pd.to_numeric(df[c],errors="coerce").dropna()
+            s=_finite_numeric(df[c])
             if len(s):
                 found.append({"type":kind,"field":c,"total":float(s.sum()),"average":float(s.mean()),"median":float(s.median()),"min":float(s.min()),"max":float(s.max())})
     if not found and numeric:
@@ -40,7 +45,7 @@ def detect_kpis(df, numeric):
 def detect_anomalies(df, numeric):
     results=[]
     for c in numeric:
-        s=pd.to_numeric(df[c],errors="coerce")
+        s=pd.to_numeric(df[c],errors="coerce").replace([np.inf,-np.inf],np.nan)
         clean=s.dropna()
         if len(clean)<8: continue
         q1,q3=clean.quantile([.25,.75]); iqr=q3-q1
@@ -100,7 +105,7 @@ def answer_data_question(df, question, numeric, categories, dates):
         metric=next((c for c in numeric if any(t in q for t in ["revenue","sales","profit","cost","quantity","amount"])),numeric[0])
     cat=next((c for c in categories if str(c).lower() in q),None)
     if metric is None: return "I couldn't identify a numeric measure. Try asking about a field shown in the dataset."
-    s=pd.to_numeric(df[metric],errors="coerce").dropna()
+    s=_finite_numeric(df[metric])
     if not len(s): return f"There are no usable numeric values in {metric}."
     if any(w in q for w in ["average","mean"]): return f"The average {metric} is {s.mean():,.2f}, based on {len(s):,} non-missing records."
     if any(w in q for w in ["median"]): return f"The median {metric} is {s.median():,.2f}."
@@ -136,7 +141,7 @@ def analyse_dataset(df, source="uploaded file"):
     for k in kpis[:4]: facts.append(f"Detected {k['type']} measure '{k['field']}': total {k['total']:,.2f}; average {k['average']:,.2f}.")
     corr=None
     if len(numeric)>1:
-        cm=df[numeric].corr(numeric_only=True); pairs=[]
+        cm=df[numeric].replace([np.inf,-np.inf],np.nan).corr(numeric_only=True); pairs=[]
         for i,a in enumerate(numeric):
             for b in numeric[i+1:]:
                 v=cm.loc[a,b]
@@ -204,7 +209,7 @@ def build_segment_analysis(df, dimension, measure, top_n=15):
         return {"available":False,"reason":"Choose fields that exist in the current dataset."}
     if dimension == measure:
         return {"available":False,"reason":"Choose different fields for the segment and measure."}
-    values=pd.to_numeric(df[measure],errors="coerce")
+    values=pd.to_numeric(df[measure],errors="coerce").replace([np.inf,-np.inf],np.nan)
     work=pd.DataFrame({"_dimension":df[dimension],"__measure":values})
     work=work.dropna(subset=["__measure"])
     if work.empty:
@@ -238,7 +243,7 @@ def build_universal_insights(df, field_roles=None):
     for role in roles:
         if role["role"]=="measure":
             field=role["field"]
-            values=pd.to_numeric(df[field],errors="coerce").dropna()
+            values=_finite_numeric(df[field])
             if len(values)>=8 and values.nunique()>1 and values.min()>=0 and values.sum()>0:
                 top_share=float(values.nlargest(max(1,int(np.ceil(len(values)*.1)))).sum()/values.sum())
                 if top_share>=.8:
