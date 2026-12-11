@@ -13,7 +13,7 @@ st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="
 THEMES = {
  "Futuristic Dark": ("#090D1A","#F4F7FF","#8B7CFF","#37D6F5"),
  "Luxury Professional": ("#101113","#F4F1E9","#D7C28A","#9DB4C8"),
- "Modern Minimal": ("#F4F6FA","#172033","#5865D9","#16A6A0")
+ "Modern Minimal": ("#F4F6FA","#172033","#5865D9","#087F78")
 }
 with st.sidebar:
     st.markdown("## ✦ Business Analytics AI")
