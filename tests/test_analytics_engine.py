@@ -39,6 +39,7 @@ class AnalyticsEngineTests(unittest.TestCase):
         self.assertIn("different numeric measure",r["reason"])
     def test_forecast_ignores_infinite_measure_values(self):
         data = self.df.copy()
+        data["Revenue"] = data["Revenue"].astype(float)
         data.loc[0, "Revenue"] = float("inf")
         result = build_forecast(data, "Order Date", "Revenue", 2)
         self.assertTrue(result["available"])
