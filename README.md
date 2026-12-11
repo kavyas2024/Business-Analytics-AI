@@ -14,10 +14,12 @@ A Streamlit decision-intelligence prototype that turns uploaded CSV/Excel data i
 - Heuristic business KPI detection (revenue, profit, cost, quantity, orders, customers)
 - IQR-based statistical outlier flags with evidence and row references
 - Transparent linear-trend forecast with chronological holdout MAE compared to a naive baseline
+- Standalone calculation assistant for aggregates, grouped metrics, ratios, percentages, and custom arithmetic formulas
+- Restricted formula parser (no eval/exec or arbitrary Python); divide-by-zero and missing results are handled explicitly
 - Deterministic Ask Your Data for common descriptive questions
 - Interactive 2D exploration and conditional true 3D scatter
 - Editable PowerPoint decision presentation
-- Five regression tests and GitHub Actions CI
+- Regression tests for upload/mapping, analytics, and deterministic calculations with GitHub Actions CI
 
 ## Run locally
 ```bash
