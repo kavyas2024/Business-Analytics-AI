@@ -185,6 +185,8 @@ def infer_field_roles(df):
                 role="measure"
         elif unique_ratio >= .98 and unique >= max(20, int(row_count*.8)):
             role="identifier"
+        elif unique_ratio >= .8 and unique >= 4:
+            role="text"
         elif unique <= min(50, max(10, int(max(row_count,1)*.2))):
             role="dimension"
         else:
