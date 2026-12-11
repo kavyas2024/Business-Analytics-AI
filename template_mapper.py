@@ -75,7 +75,11 @@ def fill_template(workbook_bytes, sheet_name, header_row, start_row, source_df, 
             elif hasattr(value, "to_pydatetime"):
                 cell.value = value.to_pydatetime()
             else:
-                cell.value = value.item() if hasattr(value, "item") else value
+                safe_value = value.item() if hasattr(value, "item") else value
+                # Prevent untrusted CSV/Excel text from becoming an executable formula.
+                if isinstance(safe_value, str) and safe_value.startswith(("=", "+", "-", "@")):
+                    safe_value = "'" + safe_value
+                cell.value = safe_value
     output = BytesIO()
     wb.save(output)
     return output.getvalue(), {"written_fields": written, "unmapped_fields": unmapped,
