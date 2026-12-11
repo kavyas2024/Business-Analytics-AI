@@ -90,6 +90,23 @@ class BulkUploadTests(unittest.TestCase):
         self.assertEqual(audit["rows_written"], 2)
         self.assertIn("Calculated", audit["unmapped_fields"])
 
+    def test_template_headers_reject_duplicate_normalized_names(self):
+        wb = Workbook()
+        ws = wb.active
+        ws["A1"] = "Revenue"
+        ws["B1"] = " revenue "
+        raw = BytesIO()
+        wb.save(raw)
+        with self.assertRaisesRegex(ValueError, "duplicate or ambiguous"):
+            template_headers(raw.getvalue(), "Sheet", 1)
+
+    def test_template_headers_reject_non_positive_row(self):
+        wb = Workbook()
+        raw = BytesIO()
+        wb.save(raw)
+        with self.assertRaisesRegex(ValueError, "positive row"):
+            template_headers(raw.getvalue(), "Sheet", 0)
+
     def test_template_headers_respect_selected_row(self):
         wb = Workbook()
         ws = wb.active
