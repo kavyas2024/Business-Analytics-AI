@@ -38,7 +38,7 @@ def detect_kpis(df, numeric):
             if len(s):
                 found.append({"type":kind,"field":c,"total":float(s.sum()),"average":float(s.mean()),"median":float(s.median()),"min":float(s.min()),"max":float(s.max())})
     if not found and numeric:
-        c=numeric[0]; s=pd.to_numeric(df[c],errors="coerce").dropna()
+        c=numeric[0]; s=_finite_numeric(df[c])
         found.append({"type":"measure","field":c,"total":float(s.sum()),"average":float(s.mean()),"median":float(s.median()),"min":float(s.min()),"max":float(s.max())})
     return found
 
@@ -132,7 +132,7 @@ def analyse_dataset(df, source="uploaded file"):
     total=int(df.shape[0]*df.shape[1]); missing=int(df.isna().sum().sum()); duplicates=int(df.duplicated().sum())
     stats={}
     for c in numeric:
-        s=pd.to_numeric(df[c],errors="coerce").dropna()
+        s=_finite_numeric(df[c])
         if len(s): stats[c]={"sum":float(s.sum()),"mean":float(s.mean()),"median":float(s.median()),"min":float(s.min()),"max":float(s.max())}
     kpis=detect_kpis(df,numeric); anomalies=detect_anomalies(df,numeric)
     facts=[f"Dataset contains {len(df):,} records and {len(df.columns):,} fields.",
