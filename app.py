@@ -65,6 +65,7 @@ if uploads:
     st.markdown("### Bulk intake queue")
     status_rows = [{"File": item["name"], "Status": item["status"], "Rows": item["rows"], "Columns": item["columns"], "Details": item["error"] or "Validated"} for item in intake]
     st.dataframe(pd.DataFrame(status_rows), use_container_width=True, hide_index=True)
+    ready = [item for item in intake if item["status"] == "Ready"]
     st.markdown("#### Individual file analytics")
     for item in ready:
         with st.expander(f"{item['name']} · {item['rows']:,} rows × {item['columns']:,} columns"):
