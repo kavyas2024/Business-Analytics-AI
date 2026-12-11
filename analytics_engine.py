@@ -55,6 +55,8 @@ def detect_anomalies(df, numeric):
 
 def build_forecast(df, date_col, metric, periods=3):
     """Simple transparent linear-trend forecast with chronological holdout comparison to a naive baseline."""
+    if not isinstance(periods, (int, np.integer)) or isinstance(periods, bool) or periods < 1:
+        return {"available":False,"reason":"Forecast periods must be a positive whole number."}
     if date_col == metric:
         return {"available":False,"reason":"Choose a date field and a different numeric measure for forecasting."}
     if date_col not in df.columns or metric not in df.columns:
@@ -63,7 +65,7 @@ def build_forecast(df, date_col, metric, periods=3):
     temp=pd.DataFrame({"_forecast_date":df[date_col].copy(),"_forecast_value":df[metric].copy()})
     temp["_forecast_date"]=pd.to_datetime(temp["_forecast_date"],errors="coerce")
     temp["_forecast_value"]=pd.to_numeric(temp["_forecast_value"],errors="coerce")
-    temp=temp.dropna().sort_values("_forecast_date")
+    temp=temp.replace([np.inf,-np.inf],np.nan).dropna().sort_values("_forecast_date")
     if len(temp)<12: return {"available":False,"reason":"At least 12 dated observations are needed for a basic holdout-tested forecast."}
     freq="MS" if temp["_forecast_date"].dt.day.nunique()==1 else "D"
     series=temp.set_index("_forecast_date")["_forecast_value"].resample(freq).sum().dropna()
