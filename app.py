@@ -6,6 +6,7 @@ from deck_generator import create_pitch_deck
 from adaptive_atmosphere import apply_adaptive_atmosphere
 from bulk_upload import profile_uploads, combine_compatible
 from template_mapper import suggest_mapping, template_headers, fill_template
+from calculation_engine import AGGREGATIONS, calculate_metric, calculate_ratio, formula_preview
 
 st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide")
 THEMES = {
@@ -148,7 +149,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,explore,insights,forecast,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","Ask your data","3D lab","Pitch deck"])
+overview,explore,insights,forecast,calculations,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","AI calculations","Ask your data","3D lab","Pitch deck"])
 
 with overview:
     st.subheader("Business snapshot")
@@ -236,6 +237,65 @@ with forecast:
         else: st.info(result["reason"])
     else: st.info("Forecasting needs at least one recognised date field and one numeric measure.")
 
+with calculations:
+    st.subheader("AI calculation assistant")
+    st.write("Calculate directly from your uploaded data. The calculation engine executes deterministic operations; it does not ask a language model to invent numeric answers.")
+    numeric_fields = list(report["numeric"])
+    if not numeric_fields:
+        st.info("This dataset has no recognised numeric fields to calculate.")
+    else:
+        st.markdown("### 1 · Business metric")
+        left, middle, right = st.columns([1.2, 1, 1])
+        metric_field = left.selectbox("Numeric field", numeric_fields, key="calc_metric_field")
+        operation = middle.selectbox("Calculation", list(AGGREGATIONS), key="calc_operation")
+        group_options = ["No grouping"] + list(report["categories"])
+        group_field = right.selectbox("Break down by", group_options, key="calc_group")
+        if st.button("Calculate metric", type="primary", key="run_metric"):
+            try:
+                result = calculate_metric(df, metric_field, operation, None if group_field == "No grouping" else group_field)
+                if isinstance(result, pd.DataFrame):
+                    st.dataframe(result, use_container_width=True, hide_index=True)
+                else:
+                    st.metric(f"{operation} · {metric_field}", f"{result:,.4f}" if isinstance(result, (int, float)) else str(result))
+            except Exception as exc:
+                st.error(str(exc))
+
+        st.divider()
+        st.markdown("### 2 · Ratios and percentages")
+        top, bottom, grouping = st.columns([1, 1, 1])
+        numerator = top.selectbox("Numerator", numeric_fields, key="ratio_top")
+        denominator = bottom.selectbox("Denominator", numeric_fields, index=min(1, len(numeric_fields)-1), key="ratio_bottom")
+        ratio_group = grouping.selectbox("Group ratio by", group_options, key="ratio_group")
+        multiplier = st.number_input("Scale result by", min_value=0.0001, value=100.0, step=1.0, help="Use 100 for percentages, 1 for a plain ratio.")
+        if st.button("Calculate ratio", key="run_ratio"):
+            try:
+                ratio = calculate_ratio(df, numerator, denominator, multiplier, None if ratio_group == "No grouping" else ratio_group)
+                if isinstance(ratio, pd.DataFrame):
+                    st.dataframe(ratio, use_container_width=True, hide_index=True)
+                else:
+                    valid = ratio.dropna()
+                    st.metric("Calculated ratio", f"{valid.mean():,.4f}" if len(valid) else "Not available")
+                    st.caption(f"{len(valid):,} valid row-level results · zero denominators are excluded.")
+            except Exception as exc:
+                st.error(str(exc))
+
+        st.divider()
+        st.markdown("### 3 · Custom formula")
+        st.caption("Use +, -, *, /, ** and %. Put field names containing spaces inside backticks. Example: `Revenue` - `Total Cost`")
+        formula = st.text_input("Formula", placeholder="`Revenue` - `Total Cost`", key="custom_formula")
+        if st.button("Evaluate formula", key="run_formula", disabled=not formula.strip()):
+            try:
+                result, preview = formula_preview(df, formula)
+                if isinstance(result, pd.Series):
+                    st.success(f"Formula evaluated for {result.notna().sum():,} of {len(result):,} rows.")
+                    st.dataframe(preview, use_container_width=True, hide_index=True)
+                    export = result.rename("Calculated result").to_frame().to_csv(index=False).encode("utf-8")
+                    st.download_button("Download calculated values (CSV)", data=export, file_name="calculated_values.csv", mime="text/csv")
+                else:
+                    st.metric("Formula result", f"{result:,.4f}")
+            except Exception as exc:
+                st.error(str(exc))
+        st.caption("Safety: formulas use a restricted arithmetic grammar. Function calls and arbitrary Python are blocked. Missing or divide-by-zero results remain blank.")
 with ask:
     st.subheader("Ask your data")
     st.write("Ask plain-language questions about the fields in this dataset. Answers are computed from the uploaded data; this is a deterministic first version, not a general-purpose AI chat model.")
