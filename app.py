@@ -7,6 +7,7 @@ from adaptive_atmosphere import apply_adaptive_atmosphere
 from bulk_upload import profile_uploads, combine_compatible
 from template_mapper import suggest_mapping, template_headers, fill_template
 from calculation_engine import AGGREGATIONS, calculate_metric, calculate_ratio, formula_preview
+from copilot_engine import SUPPORTED as COPILOT_OPERATIONS, build_plan, apply_plan, DataFrameHistory
 
 st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide")
 THEMES = {
@@ -64,6 +65,7 @@ if uploads:
     st.markdown("### Bulk intake queue")
     status_rows = [{"File": item["name"], "Status": item["status"], "Rows": item["rows"], "Columns": item["columns"], "Details": item["error"] or "Validated"} for item in intake]
     st.dataframe(pd.DataFrame(status_rows), use_container_width=True, hide_index=True)
+    ready = [item for item in intake if item["status"] == "Ready"]
     st.markdown("#### Individual file analytics")
     for item in ready:
         with st.expander(f"{item['name']} · {item['rows']:,} rows × {item['columns']:,} columns"):
@@ -149,7 +151,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,explore,insights,forecast,calculations,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","AI calculations","Ask your data","3D lab","Pitch deck"])
+overview,explore,insights,forecast,calculations,copilot,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck"])
 
 with overview:
     st.subheader("Business snapshot")
