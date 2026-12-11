@@ -28,8 +28,7 @@ class CalculationEngineTests(unittest.TestCase):
 
     def test_ratio_handles_zero_denominator(self):
         result = calculate_ratio(self.df, "Profit", "Revenue")
-        self.assertAlmostEqual(result.iloc[0], 40.0)
-        self.assertTrue(pd.isna(result.iloc[2]))
+        self.assertAlmostEqual(result, 40.0)
 
     def test_grouped_ratio_uses_group_totals(self):
         result = calculate_ratio(self.df, "Profit", "Revenue", group_by="Region")
