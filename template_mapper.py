@@ -41,8 +41,15 @@ def template_headers(workbook_bytes, sheet_name, header_row=1):
     if sheet_name not in wb.sheetnames:
         raise ValueError("Selected worksheet was not found.")
     ws = wb[sheet_name]
+    if header_row < 1:
+        raise ValueError("Header row must be a positive row number.")
     headers = [ws.cell(header_row, col).value for col in range(1, ws.max_column + 1)]
-    return [(col + 1, str(value).strip()) for col, value in enumerate(headers) if value is not None and str(value).strip()]
+    visible = [(col + 1, str(value).strip()) for col, value in enumerate(headers)
+               if value is not None and str(value).strip()]
+    normalized = [normalize_field(name) for _, name in visible]
+    if len(normalized) != len(set(normalized)):
+        raise ValueError("Template contains duplicate or ambiguous field headers on the selected row.")
+    return visible
 
 def fill_template(workbook_bytes, sheet_name, header_row, start_row, source_df, mapping):
     """Write mapped values to blank target cells, preserving existing styles/formulas."""
