@@ -20,7 +20,8 @@ class CalculationEngineTests(unittest.TestCase):
     def test_aggregate_metrics(self):
         self.assertEqual(calculate_metric(self.df, "Revenue", "Sum"), 450.0)
         self.assertEqual(calculate_metric(self.df, "Revenue", "Count"), 4)
-        self.assertEqual(calculate_metric(self.df, "Revenue", "Distinct count"), 3)
+        # Four distinct values: 0, 100, 150, and 200.
+        self.assertEqual(calculate_metric(self.df, "Revenue", "Distinct count"), 4)
 
     def test_grouped_sum(self):
         result = calculate_metric(self.df, "Revenue", "Sum", "Region")
