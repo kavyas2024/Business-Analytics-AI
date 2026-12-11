@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question
+from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question, infer_field_roles, build_segment_analysis, build_universal_insights
 from deck_generator import create_pitch_deck
 from adaptive_atmosphere import apply_adaptive_atmosphere
 from bulk_upload import profile_uploads, combine_compatible
@@ -151,7 +151,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,explore,insights,forecast,calculations,copilot,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck"])
+overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck"])
 
 with overview:
     st.subheader("Business snapshot")
@@ -171,6 +171,42 @@ with overview:
         cols=st.columns(min(3,len(report["kpis"])))
         for i,k in enumerate(report["kpis"][:3]):
             cols[i].metric(k["field"],f"{k['total']:,.2f}",help=f"Detected as {k['type']}; calculated as a sum.")
+
+
+with universal:
+    st.subheader("Universal Analytics AI")
+    st.write("Schema-aware analysis that works across business, operational and people datasets. Field roles are inferred from data types and value patterns—not from the file name.")
+    roles=infer_field_roles(df)
+    role_frame=pd.DataFrame(roles)[["field","role","dtype","non_missing","missing","unique","unique_ratio"]]
+    role_frame["unique_ratio"]=role_frame["unique_ratio"].map(lambda value:f"{value:.1%}")
+    st.markdown("### Field intelligence")
+    st.dataframe(role_frame,use_container_width=True,hide_index=True)
+    st.markdown("### Evidence-backed signals")
+    signals=build_universal_insights(df,roles)
+    if signals:
+        for signal in signals:
+            with st.container(border=True):
+                st.markdown(f"**{signal['title']}**")
+                st.write(signal["evidence"])
+                st.caption(f"Suggested investigation: {signal['action']} · Confidence: {signal['confidence']}")
+    else:
+        st.info("No high-priority generic signals were detected. This does not mean the dataset is error-free.")
+    dimensions=[item["field"] for item in roles if item["role"]=="dimension"]
+    measures=[item["field"] for item in roles if item["role"]=="measure"]
+    st.markdown("### Segment comparison")
+    if dimensions and measures:
+        left,right=st.columns(2)
+        dimension=left.selectbox("Compare groups by",dimensions,key="universal_dimension")
+        measure=right.selectbox("Measure",measures,key="universal_measure")
+        segment=build_segment_analysis(df,dimension,measure)
+        if segment["available"]:
+            st.caption(f"{segment['valid_records']:,} records included · total {segment['total']:,.2f}")
+            st.dataframe(pd.DataFrame(segment["segments"]),use_container_width=True,hide_index=True)
+            st.caption(segment["warning"])
+        else:
+            st.info(segment["reason"])
+    else:
+        st.info("Segment comparison needs at least one inferred dimension and one numeric measure.")
 
 with explore:
     st.subheader("Explore the underlying data")

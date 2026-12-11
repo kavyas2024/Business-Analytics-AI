@@ -43,5 +43,36 @@ class AnalyticsEngineTests(unittest.TestCase):
         r=analyse_dataset(d)
         self.assertIn("Revenue",[x["field"] for x in r["anomalies"]])
 
+
+    def test_field_roles_are_schema_agnostic(self):
+        data=pd.DataFrame({"Employee ID":[1,2,3,4],"Department":["HR","IT","HR","Finance"],
+                           "Hours Worked":[8,7,9,6],"Notes":["a","b","c","d"]})
+        roles={item["field"]:item["role"] for item in __import__("analytics_engine").infer_field_roles(data)}
+        self.assertEqual(roles["Employee ID"],"identifier")
+        self.assertEqual(roles["Department"],"dimension")
+        self.assertEqual(roles["Hours Worked"],"measure")
+        self.assertEqual(roles["Notes"],"text")
+
+    def test_segment_analysis_reports_totals_and_counts(self):
+        from analytics_engine import build_segment_analysis
+        data=pd.DataFrame({"Team":["A","A","B"],"Output":[10,20,15]})
+        result=build_segment_analysis(data,"Team","Output")
+        self.assertTrue(result["available"])
+        self.assertEqual(result["segments"][0]["segment"],"A")
+        self.assertEqual(result["segments"][0]["total"],30.0)
+        self.assertEqual(result["segments"][0]["records"],2)
+
+    def test_universal_insight_flags_missingness_with_evidence(self):
+        from analytics_engine import build_universal_insights
+        data=pd.DataFrame({"Score":[10,None,20,30],"Group":["A","A","B","B"]})
+        insights=build_universal_insights(data)
+        self.assertTrue(any(item["kind"]=="data_quality" and "1 of 4" in item["evidence"] for item in insights))
+
+    def test_segment_analysis_rejects_missing_fields(self):
+        from analytics_engine import build_segment_analysis
+        result=build_segment_analysis(pd.DataFrame({"A":[1]}),"B","A")
+        self.assertFalse(result["available"])
+
+
 if __name__=="__main__":
     unittest.main()

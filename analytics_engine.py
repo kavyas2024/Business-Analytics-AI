@@ -163,3 +163,85 @@ def make_summary(r):
     if r.get("anomalies"):
         a=r["anomalies"][0]; text+=f"A statistical outlier scan flagged {a['count']} unusual values in {a['field']}. "
     return text+"Treat statistical signals as prompts for validation; they do not establish causes or business impact."
+
+def infer_field_roles(df):
+    """Infer broad analytical roles from dtype, cardinality and conservative name clues."""
+    roles=[]
+    row_count=len(df)
+    for column in df.columns:
+        series=df[column]
+        non_null=series.dropna()
+        unique=int(non_null.nunique())
+        unique_ratio=(unique/len(non_null)) if len(non_null) else 0.0
+        name=str(column).strip().lower().replace("_"," ").replace("-"," ")
+        if pd.api.types.is_datetime64_any_dtype(series) or (any(token in name for token in ("date","time","month","year")) and len(non_null) and pd.to_datetime(non_null,errors="coerce").notna().mean() >= .6):
+            role="time"
+        elif pd.api.types.is_numeric_dtype(series):
+            if any(token in name.split() for token in ("id","key","zip","postal","code")) and unique_ratio >= .8:
+                role="identifier"
+            elif unique_ratio >= .98 and unique >= max(20, int(row_count*.8)):
+                role="identifier"
+            else:
+                role="measure"
+        elif unique_ratio >= .98 and unique >= max(20, int(row_count*.8)):
+            role="identifier"
+        elif unique_ratio >= .8 and unique >= 4:
+            role="text"
+        elif unique <= min(50, max(10, int(max(row_count,1)*.2))):
+            role="dimension"
+        else:
+            role="text"
+        roles.append({"field":column,"role":role,"dtype":str(series.dtype),"non_missing":int(len(non_null)),
+                      "missing":int(series.isna().sum()),"unique":unique,"unique_ratio":float(unique_ratio)})
+    return roles
+
+
+def build_segment_analysis(df, dimension, measure, top_n=15):
+    """Compare segments with totals, averages and record counts; descriptive, not causal."""
+    if dimension not in df.columns or measure not in df.columns:
+        return {"available":False,"reason":"Choose fields that exist in the current dataset."}
+    if dimension == measure:
+        return {"available":False,"reason":"Choose different fields for the segment and measure."}
+    values=pd.to_numeric(df[measure],errors="coerce")
+    work=pd.DataFrame({"_dimension":df[dimension],"__measure":values})
+    work=work.dropna(subset=["__measure"])
+    if work.empty:
+        return {"available":False,"reason":"The selected measure has no usable numeric values."}
+    grouped=work.groupby("_dimension",dropna=False,observed=False)["__measure"].agg(["sum","mean","count"]).reset_index()
+    grouped=grouped.sort_values("sum",ascending=False,kind="stable").head(max(1,int(top_n)))
+    total=float(work["__measure"].sum())
+    rows=[]
+    for _,row in grouped.iterrows():
+        rows.append({"segment":str(row["_dimension"]) if pd.notna(row["_dimension"]) else "(missing)",
+                     "total":float(row["sum"]),"average":float(row["mean"]),"records":int(row["count"]),
+                     "share_of_total":float(row["sum"]/total) if total != 0 else None})
+    return {"available":True,"dimension":dimension,"measure":measure,"valid_records":int(len(work)),
+            "segments":rows,"total":total,
+            "warning":"Descriptive segment comparisons only. Differences may reflect group size, mix or missing data; they do not establish causation."}
+
+
+def build_universal_insights(df, field_roles=None):
+    """Return compact, evidence-backed dataset signals without assuming a particular industry."""
+    roles=field_roles if field_roles is not None else infer_field_roles(df)
+    insights=[]
+    row_count=len(df)
+    if row_count == 0:
+        return insights
+    missing_by_field=df.isna().sum()
+    for field,count in missing_by_field[missing_by_field>0].sort_values(ascending=False).head(3).items():
+        insights.append({"kind":"data_quality","title":f"Missing values in {field}",
+                         "evidence":f"{int(count):,} of {row_count:,} records are missing ({count/row_count:.1%}).",
+                         "action":"Confirm whether blanks mean unknown, not applicable or a capture failure before cleaning.",
+                         "fields":[str(field)],"confidence":"high"})
+    for role in roles:
+        if role["role"]=="measure":
+            field=role["field"]
+            values=pd.to_numeric(df[field],errors="coerce").dropna()
+            if len(values)>=8 and values.nunique()>1 and values.min()>=0 and values.sum()>0:
+                top_share=float(values.nlargest(max(1,int(np.ceil(len(values)*.1)))).sum()/values.sum())
+                if top_share>=.8:
+                    insights.append({"kind":"concentration","title":f"{field} is concentrated in a small share of records",
+                                     "evidence":f"The top 10% of valid records account for {top_share:.1%} of the field total ({len(values):,} valid records).",
+                                     "action":"Inspect the largest contributing records and verify whether concentration is expected.",
+                                     "fields":[str(field)],"confidence":"medium"})
+    return insights[:8]
