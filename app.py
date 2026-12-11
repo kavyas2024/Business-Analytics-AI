@@ -235,7 +235,25 @@ with universal:
 
 with explore:
     st.subheader("Explore the underlying data")
-    st.dataframe(df.head(500),use_container_width=True,hide_index=True)
+    st.caption("Search and page through your dataset without changing the source data used by the analytics tabs.")
+    search_term = st.text_input("Search records", placeholder="Search across every column…", key="explore_search")
+    if search_term.strip():
+        search_mask = pd.Series(False, index=df.index)
+        needle = search_term.strip()
+        for field in df.columns:
+            values = df[field].astype("string")
+            search_mask |= values.str.contains(needle, case=False, regex=False, na=False)
+        view_df = df.loc[search_mask]
+    else:
+        view_df = df
+    row_choice = st.selectbox("Rows per page", [25, 50, 100, 250], index=1, key="explore_page_size")
+    total_pages = max(1, (len(view_df) + row_choice - 1) // row_choice)
+    page = st.selectbox("Page", options=list(range(1, total_pages + 1)), index=0, key="explore_page")
+    start = (int(page) - 1) * row_choice
+    page_df = view_df.iloc[start:start + row_choice]
+    st.caption(f"Showing {start + 1 if len(view_df) else 0:,}–{min(start + row_choice, len(view_df)):,} of {len(view_df):,} matching rows · {len(df):,} total source rows")
+    st.dataframe(page_df, use_container_width=True, hide_index=True)
+    st.download_button("Download filtered results (CSV)", data=view_df.to_csv(index=False).encode("utf-8"), file_name="filtered_data.csv", mime="text/csv", disabled=view_df.empty)
     if report["dates"] and report["numeric"]:
         x=st.selectbox("Date field",report["dates"])
         measure_options=[field for field in report["numeric"] if field not in report["dates"]] or report["numeric"]
