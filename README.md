@@ -5,7 +5,10 @@
 A Streamlit decision-intelligence prototype that turns uploaded CSV/Excel data into a structured analytical workflow.
 
 ## Capabilities
-- CSV and Excel upload plus synthetic retail demo
+- Bulk CSV/XLSX/XLS intake with per-file validation and quality summaries
+- Combined analytics for files with matching field sets, plus individual file analysis
+- Guided Excel template mapping with manual confirmation, preview, and formatting-preserving export
+- Synthetic retail demo
 - Three visual identities: Futuristic Dark, Luxury Professional, Modern Minimal
 - Dataset profiling, quality checks and verified descriptive facts
 - Heuristic business KPI detection (revenue, profit, cost, quantity, orders, customers)
@@ -28,6 +31,8 @@ streamlit run app.py
 - Forecasting is a simple linear baseline, not a production forecasting system. It does not model seasonality, causal drivers or external events. A forecast is withheld when the data is too short.
 - Ask Your Data supports common descriptive questions and is not an LLM-powered open-ended analyst.
 - No user data is sent to an external AI service by this version.
+- Bulk intake is processed synchronously in the current app session; throughput has not been benchmarked and no files-per-minute guarantee is made.
+- Template mapping preselects only unique exact/known-alias matches. Review mappings before export; populated target cells are never silently overwritten.
 - Use anonymised/non-confidential data in public deployments.
 
 ## Deployment
