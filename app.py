@@ -4,6 +4,8 @@ import plotly.express as px
 from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question
 from deck_generator import create_pitch_deck
 from adaptive_atmosphere import apply_adaptive_atmosphere
+from bulk_upload import profile_uploads, combine_compatible
+from template_mapper import suggest_mapping, template_headers, fill_template
 
 st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide")
 THEMES = {
@@ -14,7 +16,8 @@ THEMES = {
 with st.sidebar:
     st.markdown("## ✦ Business Analytics AI")
     theme=st.selectbox("Visual identity",list(THEMES))
-    upload=st.file_uploader("Upload Excel or CSV",type=["csv","xlsx","xls"])
+    uploads=st.file_uploader("Upload Excel or CSV files",type=["csv","xlsx","xls"],accept_multiple_files=True,help="Select several files together. Each file is validated independently.")
+    template_upload=st.file_uploader("Reference Excel template (optional)",type=["xlsx"],help="Upload a separate workbook whose layout and formatting should be preserved.")
     st.caption("Use synthetic or anonymised data. Avoid uploading confidential information to a public deployment.")
 bg,fg,accent,accent2=THEMES[theme]
 st.markdown(f"""<style>
@@ -36,7 +39,7 @@ div[data-testid="stTabs"] button{{font-weight:650}}
 .stButton>button{{border-radius:12px;border:1px solid {accent}99;min-height:2.8rem}}
 </style>""",unsafe_allow_html=True)
 
-if upload is None and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
+if not uploads and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
     st.markdown(f'<section class="hero"><small>✦ BUSINESS ANALYTICS AI · INTELLIGENCE, REIMAGINED</small><h1>See the story behind your data.</h1><p>Turn spreadsheets into clear business facts, interactive visualisations, practical recommendations and presentation-ready stories.</p><div style="margin-top:24px;color:{accent};font-weight:700">UPLOAD · UNDERSTAND · VISUALISE · DECIDE</div></section>',unsafe_allow_html=True)
     c1,c2,c3=st.columns(3)
     with c1: st.markdown('<div class="welcome-card"><div class="welcome-kicker">01 · DISCOVER</div><div class="welcome-title">Automatic analysis</div><div class="welcome-copy">Profile your data, calculate key measures and surface patterns without building charts manually.</div></div>',unsafe_allow_html=True)
@@ -55,36 +58,87 @@ if upload is None and not st.session_state.get("workspace_entered", False) and n
 
 st.markdown(f'<div class="hero"><small>DECISION INTELLIGENCE WORKSPACE · {theme.upper()}</small><h1>From raw data to business decisions.</h1><p>Discover the signal. Validate the evidence. Decide what to do next.</p></div>',unsafe_allow_html=True)
 
-if upload is None:
-    if st.button("Explore the synthetic retail demo",type="primary"): st.session_state.demo=True
-    if not st.session_state.get("demo"):
-        st.info("Upload a CSV or Excel file, or open the included synthetic retail demo.")
+if uploads:
+    intake = profile_uploads(uploads)
+    st.markdown("### Bulk intake queue")
+    status_rows = [{"File": item["name"], "Status": item["status"], "Rows": item["rows"], "Columns": item["columns"], "Details": item["error"] or "Validated"} for item in intake]
+    st.dataframe(pd.DataFrame(status_rows), use_container_width=True, hide_index=True)
+    ready = [(item["name"], item["frame"]) for item in intake if item["status"] == "Ready"]
+    if not ready:
+        st.error("No files passed validation. Correct the failed files and upload again.")
         st.stop()
+    choices = ["Combined dataset (compatible files only)"] + [name for name, _ in ready] if len(ready) > 1 else [ready[0][0]]
+    selected = st.selectbox("Choose the dataset for analysis", choices)
+    if selected.startswith("Combined dataset"):
+        try:
+            df = combine_compatible(ready)
+            source_name = f"Combined · {len(ready)} files"
+        except ValueError as exc:
+            st.warning(str(exc))
+            fallback = st.selectbox("Choose one file instead", [name for name, _ in ready], key="single_fallback")
+            df = dict(ready)[fallback]
+            source_name = fallback
+    else:
+        df = dict(ready)[selected]
+        source_name = selected
+elif st.session_state.get("demo"):
     df=pd.read_csv("sample_data/retail_sales_sample.csv"); source_name="Synthetic retail demo"
 else:
-    try:
-        df=pd.read_excel(upload) if upload.name.lower().endswith(("xlsx","xls")) else pd.read_csv(upload)
-        source_name=upload.name
-    except Exception as e:
-        st.error(f"Unable to read file: {e}"); st.stop()
-# Make duplicate spreadsheet/CSV headers unique so pandas always returns a Series per field.
-def _unique_headers(columns):
-    seen = {}
-    names = []
-    for raw in columns:
-        name = str(raw).strip() or "Unnamed"
-        count = seen.get(name, 0)
-        seen[name] = count + 1
-        names.append(name if count == 0 else f"{name}_{count + 1}")
-    return names
-
-df.columns = _unique_headers(df.columns)
+    if st.button("Explore the synthetic retail demo",type="primary"):
+        st.session_state.demo=True
+        st.rerun()
+    st.info("Upload one or more CSV/Excel files, or open the included synthetic retail demo.")
+    st.stop()
 
 if df.empty:
     st.error("This dataset contains no rows."); st.stop()
 apply_adaptive_atmosphere(df)
 report=analyse_dataset(df,source_name); summary=make_summary(report)
 st.caption(f"Source: {source_name} · {len(df):,} rows · {len(df.columns):,} columns")
+
+if template_upload is not None:
+    with st.expander("✦ Intelligent template cell mapping", expanded=True):
+        try:
+            template_bytes = template_upload.getvalue()
+            template_book = pd.ExcelFile(template_upload)
+            sheet_name = st.selectbox("Template worksheet", template_book.sheet_names)
+            header_row = st.number_input("Header row in template", min_value=1, value=1, step=1)
+            targets = template_headers(template_bytes, sheet_name, int(header_row))
+            if not targets:
+                st.warning("No headers were found on that row. Select the correct header row.")
+            else:
+                target_names = [name for _, name in targets]
+                guesses = suggest_mapping(df.columns, target_names)
+                st.caption("Only unique exact or known-alias matches are preselected. Review every field; uncertain matches remain unmapped.")
+                mapping = {}
+                options = ["— Leave unmapped —"] + list(df.columns)
+                for target in target_names:
+                    guess = guesses.get(target)
+                    default_index = options.index(guess) if guess in options else 0
+                    chosen = st.selectbox(f"Template field: {target}", options, index=default_index, key=f"map_{sheet_name}_{header_row}_{target}")
+                    mapping[target] = None if chosen == options[0] else chosen
+                start_row = st.number_input("First data row in template", min_value=int(header_row)+1, value=int(header_row)+1, step=1)
+                mapped = {target: source for target, source in mapping.items() if source}
+                if mapped:
+                    st.markdown("**Mapping preview**")
+                    preview = pd.DataFrame({target: df[source].head(5).reset_index(drop=True) for target, source in mapped.items()})
+                    st.dataframe(preview, use_container_width=True, hide_index=True)
+                    st.caption(f"{len(mapped)} of {len(target_names)} template fields mapped · first 5 of {len(df)} source rows shown.")
+                else:
+                    st.info("Map at least one source field to a template field to enable export.")
+                if st.button("Validate and fill template", type="primary", disabled=not mapped):
+                    try:
+                        output, audit = fill_template(template_bytes, sheet_name, int(header_row), int(start_row), df, mapping)
+                        st.success(f"Template prepared: {audit['rows_written']:,} rows written across {len(audit['written_fields'])} mapped fields.")
+                        if audit["unmapped_fields"]:
+                            st.warning("Unmapped template fields: " + ", ".join(audit["unmapped_fields"]))
+                        if audit["formula_cells_preserved"]:
+                            st.info(f"Existing formula cells were preserved: {len(audit['formula_cells_preserved'])}.")
+                        st.download_button("Download completed Excel template", data=output, file_name="completed_template.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                    except Exception as exc:
+                        st.error(f"Template was not changed: {exc}")
+        except Exception as exc:
+            st.error(f"Unable to inspect the template: {exc}")
 overview,explore,insights,forecast,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","Ask your data","3D lab","Pitch deck"])
 
 with overview:
