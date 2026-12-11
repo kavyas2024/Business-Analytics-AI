@@ -38,6 +38,10 @@ st.markdown(f"""<style>
 .welcome-copy{{color:{fg};opacity:.78;font-size:.94rem;line-height:1.5}}
 div[data-testid="stMetric"]{{background:linear-gradient(145deg,{accent}20,{bg}CC);border:1px solid {accent}66;padding:14px;border-radius:15px;box-shadow:0 8px 28px {accent}12}}
 div[data-testid="stTabs"] button{{font-weight:650}}
+div[data-testid="stTabs"] div[role="tablist"]{{gap:.35rem;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:{accent}88 transparent;padding-bottom:.25rem}}
+div[data-testid="stTabs"] button[role="tab"]{{flex:0 0 auto;white-space:nowrap;min-height:2.8rem;padding-left:1rem;padding-right:1rem}}
+div[data-testid="stTabs"] button[role="tab"]:focus-visible{{outline:2px solid {accent2};outline-offset:2px}}
+@media (max-width: 760px){{.block-container{{padding-left:1rem;padding-right:1rem;padding-top:1rem}}div[data-testid="stTabs"] button[role="tab"]{{font-size:.82rem;padding-left:.75rem;padding-right:.75rem}}}}
 .stButton>button{{border-radius:12px;border:1px solid {accent}99;min-height:2.8rem}}
 </style>""",unsafe_allow_html=True)
 
