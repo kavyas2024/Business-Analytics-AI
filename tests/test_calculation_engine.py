@@ -53,6 +53,40 @@ class CalculationEngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_formula(self.df, "Unknown + 1")
 
+    def test_large_business_values(self):
+        large = pd.DataFrame({
+            "Revenue": [1_250_000_000_000.0, 2_750_000_000_000.0],
+            "Profit": [125_000_000_000.0, 550_000_000_000.0],
+        })
+        self.assertEqual(calculate_metric(large, "Revenue", "Sum"), 4_000_000_000_000.0)
+        self.assertAlmostEqual(calculate_ratio(large, "Profit", "Revenue"), 16.875)
+
+    def test_large_row_count_vectorized_calculation(self):
+        # Exercise calculations across 100,000 rows, not only toy examples.
+        rows = 100_000
+        large = pd.DataFrame({
+            "Revenue": [1_000_000.0] * rows,
+            "Cost": [650_000.0] * rows,
+            "Region": ["North", "South"] * (rows // 2),
+        })
+        self.assertEqual(calculate_metric(large, "Revenue", "Sum"), 100_000_000_000.0)
+        self.assertEqual(calculate_metric(large, "Revenue", "Count"), rows)
+        self.assertEqual(calculate_metric(large, "Revenue", "Distinct count"), 1)
+        self.assertAlmostEqual(calculate_ratio(large, "Cost", "Revenue"), 65.0)
+        result = evaluate_formula(large, "Revenue - Cost")
+        self.assertEqual(len(result), rows)
+        self.assertTrue((result == 350_000.0).all())
+
+    def test_large_grouped_aggregation(self):
+        rows = 100_000
+        large = pd.DataFrame({
+            "Amount": [1_000_000.0] * rows,
+            "Segment": ["A", "B"] * (rows // 2),
+        })
+        result = calculate_metric(large, "Amount", "Sum", "Segment")
+        totals = dict(zip(result["Segment"], result["Sum"]))
+        self.assertEqual(totals, {"A": 50_000_000_000.0, "B": 50_000_000_000.0})
+
 
 if __name__ == "__main__":
     unittest.main()
