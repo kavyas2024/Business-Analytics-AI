@@ -79,6 +79,29 @@ class AnalyticsEngineTests(unittest.TestCase):
         self.assertEqual(profile["numeric"], [])
         self.assertEqual(profile["missing"], 0)
 
+
+    def test_profile_treats_infinite_numeric_values_as_missing_for_statistics(self):
+        data = pd.DataFrame({
+            "Region": ["North", "South", "East", "West"],
+            "Revenue": [100.0, float("inf"), 300.0, float("-inf")],
+            "Cost": [20.0, 30.0, 40.0, 50.0],
+        })
+        profile = analyse_dataset(data)
+        revenue = next(item for item in profile["kpis"] if item["field"] == "Revenue")
+        self.assertEqual(revenue["total"], 400.0)
+        self.assertEqual(revenue["average"], 200.0)
+        self.assertEqual(profile["stats"]["Revenue"]["sum"], 400.0)
+        self.assertTrue(pd.notna(profile["correlation"]["r"]) if profile["correlation"] else True)
+
+    def test_segment_analysis_ignores_infinite_measure_values(self):
+        from analytics_engine import build_segment_analysis
+        data = pd.DataFrame({"Region": ["North", "South", "East"],
+                             "Revenue": [100.0, float("inf"), 300.0]})
+        result = build_segment_analysis(data, "Region", "Revenue")
+        self.assertTrue(result["available"])
+        self.assertEqual(result["valid_records"], 2)
+        self.assertEqual(result["total"], 400.0)
+
     def test_outlier_flag(self):
         d=self.df.copy()
         d.loc[17,"Revenue"]=5000
