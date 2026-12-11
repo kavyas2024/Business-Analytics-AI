@@ -22,6 +22,31 @@ with st.sidebar:
     template_upload=st.file_uploader("Reference Excel template (optional)",type=["xlsx"],help="Upload a separate workbook whose layout and formatting should be preserved.")
     st.caption("Use synthetic or anonymised data. Avoid uploading confidential information to a public deployment.")
 bg,fg,accent,accent2=THEMES[theme]
+
+def render_chart(fig, height=None):
+    """Apply the active workspace theme consistently to Plotly figures."""
+    axis_color = "rgba(148,163,184,0.28)" if theme != "Modern Minimal" else "rgba(71,85,105,0.22)"
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"color": fg, "family": "Inter, sans-serif"},
+        title={"font": {"color": fg, "size": 18}},
+        legend={"font": {"color": fg}},
+        margin={"l": 18, "r": 18, "t": 58, "b": 24},
+        hoverlabel={"bgcolor": bg, "font": {"color": fg}},
+    )
+    fig.update_xaxes(showgrid=True, gridcolor=axis_color, zerolinecolor=axis_color, tickfont={"color": fg}, title_font={"color": fg})
+    fig.update_yaxes(showgrid=True, gridcolor=axis_color, zerolinecolor=axis_color, tickfont={"color": fg}, title_font={"color": fg})
+    if height is not None:
+        fig.update_layout(height=height)
+    if getattr(fig.layout, "scene", None):
+        fig.update_layout(scene={
+            "bgcolor": "rgba(0,0,0,0)",
+            "xaxis": {"backgroundcolor": "rgba(0,0,0,0)", "gridcolor": axis_color, "color": fg},
+            "yaxis": {"backgroundcolor": "rgba(0,0,0,0)", "gridcolor": axis_color, "color": fg},
+            "zaxis": {"backgroundcolor": "rgba(0,0,0,0)", "gridcolor": axis_color, "color": fg},
+        })
+    return fig
 st.markdown(f"""<style>
 .stApp{{background:radial-gradient(ellipse at 12% 8%,{accent}30 0%,transparent 34%),radial-gradient(ellipse at 88% 18%,{accent2}25 0%,transparent 32%),linear-gradient(145deg,{bg} 0%,{bg} 55%,{accent}12 100%);background-attachment:fixed;color:{fg}}}
 .stApp:before{{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:linear-gradient({accent}18 1px,transparent 1px),linear-gradient(90deg,{accent}18 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 88%)}}
@@ -165,7 +190,7 @@ with overview:
         for fact in report["facts"]: st.markdown(f"- {fact}")
     with right:
         quality=pd.DataFrame({"Check":["Complete cells","Missing cells","Duplicate rows"],"Count":[report["total_cells"]-report["missing"],report["missing"],report["duplicates"]]})
-        st.plotly_chart(px.bar(quality,x="Check",y="Count",title="Data quality profile"),use_container_width=True)
+        st.plotly_chart(render_chart(px.bar(quality,x="Check",y="Count",title="Data quality profile")),use_container_width=True)
     if report["kpis"]:
         st.markdown("### Detected business measures")
         cols=st.columns(min(3,len(report["kpis"])))
@@ -220,13 +245,13 @@ with explore:
             temp["_date"]=pd.to_datetime(temp["_date"],errors="coerce")
             temp["_value"]=pd.to_numeric(temp["_value"],errors="coerce")
             temp=temp.dropna().sort_values("_date")
-            if not temp.empty: st.plotly_chart(px.line(temp,x="_date",y="_value",markers=True,title=f"{y} over time"),use_container_width=True)
+            if not temp.empty: st.plotly_chart(render_chart(px.line(temp,x="_date",y="_value",markers=True,title=f"{y} over time")),use_container_width=True)
         else:
             st.info("Choose a date field and a different numeric measure to draw a trend chart.")
     if report["categories"] and report["numeric"]:
         x=st.selectbox("Segment field",report["categories"]); y=st.selectbox("Segment measure",report["numeric"],key="segment_measure")
         grouped=df.groupby(x,dropna=False)[y].sum().sort_values(ascending=False).head(20).reset_index()
-        st.plotly_chart(px.bar(grouped,x=x,y=y,color=y,title=f"{y} by {x}"),use_container_width=True)
+        st.plotly_chart(render_chart(px.bar(grouped,x=x,y=y,color=y,title=f"{y} by {x}")),use_container_width=True)
 
 with insights:
     st.subheader("Evidence-linked findings")
@@ -270,7 +295,7 @@ with forecast:
             hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
             hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
             hist=hist.dropna().sort_values("_date")
-            st.plotly_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations"),use_container_width=True)
+            st.plotly_chart(render_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations")),use_container_width=True)
             st.warning(result["warning"])
         else: st.info(result["reason"])
     else: st.info("Forecasting needs at least one recognised date field and one numeric measure.")
@@ -346,9 +371,15 @@ with three_d:
         cols=st.columns(3)
         x=cols[0].selectbox("X",report["numeric"],index=0); y=cols[1].selectbox("Y",report["numeric"],index=1); z=cols[2].selectbox("Z",report["numeric"],index=2)
         colour=st.selectbox("Colour by category",["None"]+report["categories"])
-        fig=px.scatter_3d(df,x=x,y=y,z=z,color=None if colour=="None" else colour,opacity=.8)
-        fig.update_layout(height=650); st.plotly_chart(fig,use_container_width=True)
-        st.caption("Rotate, zoom and hover to inspect records. A 3D view appears only when three real numeric dimensions exist.")
+        max_points = 5000
+        if len(df) > max_points:
+            st.caption(f"Performance mode: showing a reproducible sample of {max_points:,} from {len(df):,} records. The source dataset is unchanged.")
+            plot_df = df.sample(n=max_points, random_state=42)
+        else:
+            plot_df = df
+        fig=px.scatter_3d(plot_df,x=x,y=y,z=z,color=None if colour=="None" else colour,opacity=.8)
+        st.plotly_chart(render_chart(fig, height=650),use_container_width=True)
+        st.caption(f"Rotate, zoom and hover to inspect records. Plotted {len(plot_df):,} records; a genuine 3D view requires three numeric dimensions.")
     else: st.info("A genuine 3D scatter plot needs at least three numeric fields. We won't invent dimensions when the data doesn't support them.")
 
 with deck:
