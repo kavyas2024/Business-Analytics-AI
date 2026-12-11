@@ -37,6 +37,48 @@ class AnalyticsEngineTests(unittest.TestCase):
         r=build_forecast(self.df,"Revenue","Revenue",2)
         self.assertFalse(r["available"])
         self.assertIn("different numeric measure",r["reason"])
+    def test_forecast_ignores_infinite_measure_values(self):
+        data = self.df.copy()
+        data["Revenue"] = data["Revenue"].astype(float)
+        data.loc[0, "Revenue"] = float("inf")
+        result = build_forecast(data, "Order Date", "Revenue", 2)
+        self.assertTrue(result["available"])
+        self.assertEqual(result["history_periods"], 17)
+
+    def test_forecast_rejects_non_positive_periods(self):
+        for periods in (0, -1):
+            result = build_forecast(self.df, "Order Date", "Revenue", periods)
+            self.assertFalse(result["available"])
+            self.assertIn("positive whole number", result["reason"])
+
+    def test_forecast_rejects_non_integer_periods(self):
+        result = build_forecast(self.df, "Order Date", "Revenue", 1.5)
+        self.assertFalse(result["available"])
+
+    def test_empty_and_all_null_dataset_profile(self):
+        from analytics_engine import build_universal_insights, infer_field_roles
+        empty = pd.DataFrame({"Revenue": pd.Series(dtype="float64"),
+                              "Region": pd.Series(dtype="object")})
+        profile = analyse_dataset(empty)
+        self.assertEqual(profile["rows"], 0)
+        self.assertEqual(profile["missing"], 0)
+        self.assertEqual(build_universal_insights(empty), [])
+        self.assertEqual(len(infer_field_roles(empty)), 2)
+
+        all_null = pd.DataFrame({"Revenue": [None, None], "Region": [None, None]})
+        profile = analyse_dataset(all_null)
+        self.assertEqual(profile["rows"], 2)
+        self.assertEqual(profile["numeric"], [])
+        self.assertEqual(profile["missing"], 4)
+
+    def test_mixed_numeric_strings_do_not_break_profile(self):
+        data = pd.DataFrame({"Revenue": ["10", "not available", "30"],
+                             "Region": ["North", "South", "North"]})
+        profile = analyse_dataset(data)
+        self.assertEqual(profile["rows"], 3)
+        self.assertEqual(profile["numeric"], [])
+        self.assertEqual(profile["missing"], 0)
+
     def test_outlier_flag(self):
         d=self.df.copy()
         d.loc[17,"Revenue"]=5000
