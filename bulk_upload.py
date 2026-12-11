@@ -48,11 +48,13 @@ def combine_compatible(frames):
     """Combine frames only when their normalized column sets match exactly."""
     if not frames:
         raise ValueError("No valid files are available to combine.")
-    expected = list(frames[0].columns)
+    named_frames = [(item[0], item[1]) if isinstance(item, tuple) and len(item) == 2
+                    else (f"file_{index + 1}", item) for index, item in enumerate(frames)]
+    expected = list(named_frames[0][1].columns)
     expected_set = {str(c).strip().casefold() for c in expected}
-    incompatible = [name for name, frame in frames[1:]
+    incompatible = [name for name, frame in named_frames[1:]
                     if {str(c).strip().casefold() for c in frame.columns} != expected_set]
     if incompatible:
         raise ValueError("Files have different field sets and cannot be safely combined: " + ", ".join(incompatible))
-    aligned = [frame.reindex(columns=expected) for _, frame in frames]
+    aligned = [frame.reindex(columns=expected) for _, frame in named_frames]
     return pd.concat(aligned, ignore_index=True, sort=False)
