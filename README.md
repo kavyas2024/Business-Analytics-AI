@@ -1,4 +1,4 @@
-# Business Analytics AI — v0.3.1
+# Business Analytics AI — v0.4.0
 
 **From Raw Data to Business Decisions.**
 
@@ -19,9 +19,12 @@ A Streamlit decision-intelligence prototype that turns uploaded CSV/Excel data i
 - Before/after previews, validation audit, in-session undo/redo, reset, and CSV export of the working copy
 - Restricted formula parser (no eval/exec or arbitrary Python); divide-by-zero and missing results are handled explicitly
 - Deterministic Ask Your Data for common descriptive questions
+- **Universal Analytics workspace** with schema-aware field-role inference for time fields, numeric measures, dimensions, identifiers, and free text
+- **Segment comparisons** with totals, averages, record counts, and share of total
+- **Evidence-backed data signals** for missingness and concentration, without assuming a particular industry
 - Interactive 2D exploration and conditional true 3D scatter
 - Editable PowerPoint decision presentation
-- Regression tests for upload/mapping, analytics, and deterministic calculations with GitHub Actions CI
+- Regression tests for upload/mapping, analytics, deterministic calculations, and Universal Analytics with GitHub Actions CI
 
 ## Run locally
 ```bash
@@ -30,6 +33,8 @@ streamlit run app.py
 ```
 
 ## Important limitations
+- Universal Analytics uses deterministic, schema-aware heuristics and descriptive calculations; it is not an open-ended generative AI analyst.
+- Segment comparisons and data signals describe observed data; they do not establish causation or explain why a pattern occurred.
 - KPI detection is based on column names and numeric types; verify units and definitions.
 - Outliers are statistical flags, not confirmed errors or fraud.
 - Forecasting is a simple linear baseline, not a production forecasting system. It does not model seasonality, causal drivers or external events. A forecast is withheld when the data is too short.
