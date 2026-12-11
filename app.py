@@ -279,8 +279,20 @@ with insights:
     if report["anomalies"]:
         for a in report["anomalies"]:
             with st.container(border=True):
-                st.markdown(f"**{a['field']}** — {a['count']} values ({a['share']:.1%} of records) fall outside the 1.5×IQR range.")
-                st.caption(f"Statistical fence: below {a['lower']:,.2f} or above {a['upper']:,.2f}. Sample row indexes: {', '.join(a['sample_rows'])}")
+                st.markdown(f"**{a['field']}** — {a['count']:,} values ({a['share']:.1%} of records) fall outside the 1.5×IQR range.")
+                st.caption(f"Statistical fence: below {a['lower']:,.2f} or above {a['upper']:,.2f}. Sample source indexes: {', '.join(a['sample_rows'])}")
+        st.markdown("#### Inspect flagged source records")
+        anomaly_fields = [item["field"] for item in report["anomalies"]]
+        selected_anomaly = st.selectbox("Choose a flagged measure", anomaly_fields, key="insight_anomaly_field")
+        selected_detail = next(item for item in report["anomalies"] if item["field"] == selected_anomaly)
+        values = pd.to_numeric(df[selected_anomaly], errors="coerce")
+        flagged_mask = (values < selected_detail["lower"]) | (values > selected_detail["upper"])
+        flagged_rows = df.loc[flagged_mask.fillna(False)].copy()
+        flagged_rows.insert(0, "Source row index", flagged_rows.index.astype(str))
+        st.caption(f"{len(flagged_rows):,} source records meet the statistical flag for {selected_anomaly}. Showing up to 100 records here; download the complete flagged set below.")
+        st.dataframe(flagged_rows.head(100), use_container_width=True, hide_index=True)
+        st.download_button("Download all flagged records (CSV)", data=flagged_rows.to_csv(index=False).encode("utf-8"), file_name=f"flagged_{selected_anomaly}.csv", mime="text/csv", disabled=flagged_rows.empty, key="download_flagged_records")
+        st.caption("IQR flags identify unusual values, not errors or causes. Review source context before taking action.")
     else: st.info("No IQR outliers detected in numeric fields with enough variation and observations.")
     st.markdown("### Recommended investigations")
     for item in report["suggestions"]:
