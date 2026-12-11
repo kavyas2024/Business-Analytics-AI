@@ -3,6 +3,7 @@ from io import BytesIO
 import re
 import pandas as pd
 from openpyxl import load_workbook
+from copy import copy
 from openpyxl.formula.translate import Translator
 
 ALIASES = {
@@ -70,6 +71,12 @@ def fill_template(workbook_bytes, sheet_name, header_row, start_row, source_df, 
             if cell.value is not None:
                 # Never silently overwrite populated template cells.
                 raise ValueError(f"Target cell {cell.coordinate} already contains data. Choose a blank data area.")
+            if offset > 0:
+                style_source = ws.cell(start_row, col)
+                if style_source.has_style and not cell.has_style:
+                    cell._style = copy(style_source._style)
+                    if style_source.number_format:
+                        cell.number_format = style_source.number_format
             if pd.isna(value):
                 cell.value = None
             elif hasattr(value, "to_pydatetime"):
@@ -77,8 +84,15 @@ def fill_template(workbook_bytes, sheet_name, header_row, start_row, source_df, 
             else:
                 safe_value = value.item() if hasattr(value, "item") else value
                 # Prevent untrusted CSV/Excel text from becoming an executable formula.
-                if isinstance(safe_value, str) and safe_value.startswith(("=", "+", "-", "@")):
-                    safe_value = "'" + safe_value
+                if isinstance(safe_value, str):
+                    probe = safe_value.lstrip()
+                    if probe.startswith(("=", "+", "@")):
+                        safe_value = "'" + safe_value
+                    elif probe.startswith("-"):
+                        try:
+                            float(probe)
+                        except ValueError:
+                            safe_value = "'" + safe_value
                 cell.value = safe_value
     output = BytesIO()
     wb.save(output)
