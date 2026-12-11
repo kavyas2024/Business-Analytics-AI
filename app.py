@@ -295,9 +295,84 @@ with insights:
         st.caption("IQR flags identify unusual values, not errors or causes. Review source context before taking action.")
     else: st.info("No IQR outliers detected in numeric fields with enough variation and observations.")
     st.markdown("### Recommended investigations")
-    for item in report["suggestions"]:
-        with st.container(border=True):
-            st.markdown(f"**↗ {item['title']}**"); st.write(item["detail"]); st.caption("Evidence: "+item["evidence"])
+    st.caption("Open an investigation to inspect the supporting records or run a focused comparison. These tools surface context; they do not determine why a pattern occurred.")
+    for suggestion_index, item in enumerate(report["suggestions"]):
+        with st.expander(f"↗ {item['title']} · Inspect evidence", expanded=False):
+            st.write(item["detail"])
+            st.caption("Current evidence: " + item["evidence"])
+            title = item["title"].lower()
+
+            if "missing values" in title:
+                missing_fields = [field for field in df.columns if df[field].isna().any()]
+                if missing_fields:
+                    field = st.selectbox("Field with missing values", missing_fields, key=f"rec_missing_field_{suggestion_index}")
+                    affected = df.loc[df[field].isna()].copy()
+                    affected.insert(0, "Source row index", affected.index.astype(str))
+                    st.caption(f"{len(affected):,} records have a blank value in {field}.")
+                    st.dataframe(affected.head(100), use_container_width=True, hide_index=True)
+                    st.download_button("Download records with missing values", data=affected.to_csv(index=False).encode("utf-8"), file_name=f"missing_{field}.csv", mime="text/csv", key=f"rec_missing_download_{suggestion_index}", disabled=affected.empty)
+                else:
+                    st.info("No missing values remain in this dataset.")
+
+            elif "duplicate records" in title:
+                duplicate_rows = df.loc[df.duplicated(keep=False)].copy()
+                duplicate_rows.insert(0, "Source row index", duplicate_rows.index.astype(str))
+                st.caption(f"{len(duplicate_rows):,} rows belong to duplicate groups. Each row is shown once; original data is unchanged.")
+                st.dataframe(duplicate_rows.head(100), use_container_width=True, hide_index=True)
+                st.download_button("Download duplicate groups", data=duplicate_rows.to_csv(index=False).encode("utf-8"), file_name="duplicate_groups.csv", mime="text/csv", key=f"rec_duplicate_download_{suggestion_index}", disabled=duplicate_rows.empty)
+
+            elif "unusual values" in title:
+                anomaly_fields_for_rec = [entry["field"] for entry in report["anomalies"]]
+                if anomaly_fields_for_rec:
+                    field = st.selectbox("Flagged measure", anomaly_fields_for_rec, key=f"rec_anomaly_field_{suggestion_index}")
+                    detail = next(entry for entry in report["anomalies"] if entry["field"] == field)
+                    values = pd.to_numeric(df[field], errors="coerce")
+                    flagged = df.loc[((values < detail["lower"]) | (values > detail["upper"])).fillna(False)].copy()
+                    flagged.insert(0, "Source row index", flagged.index.astype(str))
+                    st.caption(f"{len(flagged):,} records fall outside the 1.5×IQR fence for {field}.")
+                    st.dataframe(flagged.head(100), use_container_width=True, hide_index=True)
+                    st.download_button("Download flagged records", data=flagged.to_csv(index=False).encode("utf-8"), file_name=f"flagged_{field}.csv", mime="text/csv", key=f"rec_anomaly_download_{suggestion_index}", disabled=flagged.empty)
+                    st.caption("An IQR flag is a prompt for review, not proof of an error or exceptional performance.")
+                else:
+                    st.info("No eligible numeric outlier flags are available.")
+
+            elif "performance over time" in title:
+                if report["dates"] and report["numeric"]:
+                    left, right = st.columns(2)
+                    date_field = left.selectbox("Date field", report["dates"], key=f"rec_time_date_{suggestion_index}")
+                    measure_field = right.selectbox("Measure", report["numeric"], key=f"rec_time_measure_{suggestion_index}")
+                    if date_field != measure_field:
+                        trend = pd.DataFrame({"_date": pd.to_datetime(df[date_field], errors="coerce"),
+                                              "_value": pd.to_numeric(df[measure_field], errors="coerce")}).dropna()
+                        if not trend.empty:
+                            trend["_period"] = trend["_date"].dt.to_period("M").dt.to_timestamp()
+                            trend = trend.groupby("_period", as_index=False)["_value"].sum()
+                            st.plotly_chart(render_chart(px.line(trend, x="_period", y="_value", markers=True, title=f"{measure_field} by month")), use_container_width=True)
+                            st.dataframe(trend.rename(columns={"_period": "Month", "_value": f"Total {measure_field}"}), use_container_width=True, hide_index=True)
+                            st.caption("Monthly totals are descriptive. Add known business events separately before interpreting changes.")
+                        else:
+                            st.info("No usable date-and-measure pairs were found for this comparison.")
+                    else:
+                        st.info("Choose different fields for the date and measure.")
+                else:
+                    st.info("A time comparison needs a recognised date field and a numeric measure.")
+
+            elif "business segments" in title:
+                if report["categories"] and report["numeric"]:
+                    left, right = st.columns(2)
+                    dimension = left.selectbox("Segment field", report["categories"], key=f"rec_segment_dimension_{suggestion_index}")
+                    measure = right.selectbox("Measure", report["numeric"], key=f"rec_segment_measure_{suggestion_index}")
+                    comparison = build_segment_analysis(df, dimension, measure)
+                    if comparison["available"]:
+                        st.dataframe(pd.DataFrame(comparison["segments"]), use_container_width=True, hide_index=True)
+                        st.caption(comparison["warning"])
+                    else:
+                        st.info(comparison["reason"])
+                else:
+                    st.info("A segment comparison needs a categorical field and a numeric measure.")
+
+            else:
+                st.info("Document field definitions, units, time coverage, and source ownership before interpreting this dataset.")
     if report["correlation"]:
         c=report["correlation"]
         st.info(f"Strongest numeric correlation: {c['a']} vs {c['b']} (Pearson r = {c['r']:.2f}). Correlation does not prove causation.")
