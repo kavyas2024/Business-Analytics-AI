@@ -7,6 +7,7 @@ from adaptive_atmosphere import apply_adaptive_atmosphere
 from bulk_upload import profile_uploads, combine_compatible
 from template_mapper import suggest_mapping, template_headers, fill_template
 from calculation_engine import AGGREGATIONS, calculate_metric, calculate_ratio, formula_preview
+from copilot_engine import SUPPORTED as COPILOT_OPERATIONS, build_plan, apply_plan, DataFrameHistory
 
 st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide")
 THEMES = {
@@ -149,7 +150,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,explore,insights,forecast,calculations,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","AI calculations","Ask your data","3D lab","Pitch deck"])
+overview,explore,insights,forecast,calculations,copilot,ask,three_d,deck=st.tabs(["Executive overview","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck"])
 
 with overview:
     st.subheader("Business snapshot")
