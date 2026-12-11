@@ -4,6 +4,8 @@ from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE
+import pandas as pd
+import numpy as np
 
 PALETTES={"Corporate":((246,248,252),(25,38,63),(65,91,190)),
           "Futuristic":((10,14,30),(244,247,255),(139,124,255)),
@@ -32,13 +34,21 @@ def create_pitch_deck(report,summary,df,title,style):
     for start in range(0,len(report["facts"]),5): slide("Verified data facts",report["facts"][start:start+5])
     if report.get("anomalies"):
         slide("Statistical outlier flags",[f"{a['field']}: {a['count']} values ({a['share']:.1%}) outside the 1.5×IQR fence; validate source records and context." for a in report["anomalies"][:6]])
-    if report["categories"] and report["numeric"]:
-        cat=report["categories"][0]; val=report["likely"] if report["likely"] in report["numeric"] else report["numeric"][0]
-        grouped=df.groupby(cat,dropna=False)[val].sum().sort_values(ascending=False).head(8)
-        s=slide(f"{val} by {cat}")
-        chart_data=CategoryChartData(); chart_data.categories=[str(x) for x in grouped.index]
-        chart_data.add_series(val,[float(x) for x in grouped.values])
-        s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED,Inches(1),Inches(1.5),Inches(11),Inches(5),chart_data)
+    if report.get("categories") and report.get("numeric"):
+        cat=report["categories"][0]
+        val=report["likely"] if report.get("likely") in report["numeric"] else report["numeric"][0]
+        if cat in df.columns and val in df.columns:
+            chart_frame=df[[cat, val]].copy()
+            chart_frame[val]=pd.to_numeric(chart_frame[val], errors="coerce").replace([np.inf, -np.inf], np.nan)
+            grouped=chart_frame.groupby(cat, dropna=False)[val].sum(min_count=1)
+            grouped=grouped.replace([np.inf, -np.inf], np.nan).dropna()
+            grouped=grouped.sort_values(ascending=False).head(8)
+            if not grouped.empty and np.isfinite(grouped.to_numpy(dtype=float)).all():
+                s=slide(f"{val} by {cat}")
+                chart_data=CategoryChartData()
+                chart_data.categories=[str(x) for x in grouped.index]
+                chart_data.add_series(val, [float(x) for x in grouped.values])
+                s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(1), Inches(1.5), Inches(11), Inches(5), chart_data)
     slide("Recommended investigations",[f"{x['title']}: {x['detail']} Evidence: {x['evidence']}" for x in report["suggestions"][:6]])
     slide("Methodology & limitations",["Descriptive facts are calculated directly from the uploaded dataset.",
           "KPI labels are heuristic matches based on column names; confirm field definitions and units.",
