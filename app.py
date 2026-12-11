@@ -248,7 +248,7 @@ with explore:
         view_df = df
     row_choice = st.selectbox("Rows per page", [25, 50, 100, 250], index=1, key="explore_page_size")
     total_pages = max(1, (len(view_df) + row_choice - 1) // row_choice)
-    page = st.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1, key="explore_page")
+    page = st.selectbox("Page", options=list(range(1, total_pages + 1)), index=0, key="explore_page")
     start = (int(page) - 1) * row_choice
     page_df = view_df.iloc[start:start + row_choice]
     st.caption(f"Showing {start + 1 if len(view_df) else 0:,}–{min(start + row_choice, len(view_df)):,} of {len(view_df):,} matching rows · {len(df):,} total source rows")
