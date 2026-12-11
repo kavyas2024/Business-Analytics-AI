@@ -63,8 +63,11 @@ def calculate_ratio(df, numerator, denominator, multiplier=100.0, group_by=None)
         grouped = work.groupby("_group", dropna=False)[["_top", "_bottom"]].sum(min_count=1)
         result = (grouped["_top"] / grouped["_bottom"].replace(0, np.nan)) * float(multiplier)
         return result.rename("Result").reset_index().rename(columns={"_group": group_by})
-    result = (top / bottom.replace(0, np.nan)) * float(multiplier)
-    return result.replace([np.inf, -np.inf], np.nan)
+    denominator_total = bottom.sum(min_count=1)
+    numerator_total = top.sum(min_count=1)
+    if pd.isna(denominator_total) or denominator_total == 0 or pd.isna(numerator_total):
+        return None
+    return float((numerator_total / denominator_total) * float(multiplier))
 
 def evaluate_formula(df, expression):
     """Evaluate arithmetic over fields; use backticks for field names with spaces.
