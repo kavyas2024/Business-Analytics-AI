@@ -69,7 +69,7 @@ def apply_plan(df: pd.DataFrame, plan: dict) -> tuple[pd.DataFrame, dict]:
     elif op == "filter_numeric":
         s = result[p["field"]]
         funcs = {">": lambda: s > p["value"], ">=": lambda: s >= p["value"], "<": lambda: s < p["value"], "<=": lambda: s <= p["value"], "==": lambda: s == p["value"], "!=": lambda: s != p["value"]}
-        result = result.loc[funcs[p["comparator]]().fillna(False)].copy()
+        result = result.loc[funcs[p["comparator"]]().fillna(False)].copy()
     elif op == "sort_rows":
         result = result.sort_values(p["field"], ascending=p["ascending"], kind="stable").copy()
     elif op == "drop_duplicates":
