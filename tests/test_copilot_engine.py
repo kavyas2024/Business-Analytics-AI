@@ -57,6 +57,19 @@ class CopilotEngineTests(unittest.TestCase):
         self.assertFalse(history.can_redo)
         self.assertIn("Tax", history.current.columns)
 
+    def test_history_requires_positive_snapshot_limit(self):
+        with self.assertRaisesRegex(ValueError, "at least one"):
+            DataFrameHistory.start(self.df, max_entries=0)
+        with self.assertRaisesRegex(ValueError, "at least one"):
+            DataFrameHistory.start(self.df, max_entries=-1)
+
+    def test_history_respects_one_snapshot_limit(self):
+        history = DataFrameHistory.start(self.df, max_entries=1)
+        history.commit(self.df.assign(Profit=1))
+        self.assertEqual(len(history.frames), 1)
+        self.assertFalse(history.can_undo)
+        self.assertIn("Profit", history.current.columns)
+
     def test_large_dataframe_filter_and_formula(self):
         rows = 100_000
         large = pd.DataFrame({"Revenue": range(rows), "Cost": [10]*rows})
