@@ -135,12 +135,12 @@ def create_pdf_report(report, summary, source_name, title="Business Analytics Re
         for item in kpis[:10]:
             rows.append([_safe(item.get("field", "")), _safe(item.get("type", "")),
                          f"{item.get('total', 0):,.2f}", f"{item.get('average', 0):,.2f}"])
-        table = Table(rows, colWidths=[62*mm, 36*mm, 39*mm, 39*mm], repeatRows=1)
+        table = Table(rows, colWidths=[60*mm, 35*mm, 38*mm, 38*mm], repeatRows=1)
         table.setStyle(TableStyle([
             ("BACKGROUND", (0,0), (-1,0), accent), ("TEXTCOLOR", (0,0), (-1,0), colors.white),
             ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("FONTNAME", (0,1), (-1,-1), "Helvetica"),
             ("FONTSIZE", (0,0), (-1,-1), 8), ("GRID", (0,0), (-1,-1), 0.35, colors.HexColor("#D9DEE8")),
-            ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, paper]), ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
+            ("ROWBACKGROUNDS", (0,1), (-1,-1), [paper, paper]), ("TEXTCOLOR", (0,1), (-1,-1), ink), ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
             ("LEFTPADDING", (0,0), (-1,-1), 7), ("TOPPADDING", (0,0), (-1,-1), 6),
             ("BOTTOMPADDING", (0,0), (-1,-1), 6),
         ]))
