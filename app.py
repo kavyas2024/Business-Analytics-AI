@@ -532,6 +532,46 @@ div[data-testid="stTabs"] button[role="tab"] {
   div[data-testid="stTabs"] div[role="tablist"] { gap: .55rem !important; padding: .65rem !important; }
   div[data-testid="stTabs"] button[role="tab"] { padding: .62rem .9rem !important; }
 }
+/* Fix opened dropdown menus: Streamlit renders these in a portal outside the app root. */
+body [data-baseweb="popover"],
+body [data-baseweb="popover"] > div,
+body [data-baseweb="menu"],
+body [data-testid="stSelectboxVirtualDropdown"],
+body [data-testid="stMultiSelectVirtualDropdown"],
+body [role="listbox"] {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  color: {fg} !important;
+  border: 1px solid {accent} !important;
+  box-shadow: 0 14px 36px rgba(0,0,0,.24) !important;
+}}
+body [data-baseweb="popover"] *,
+body [data-baseweb="menu"] *,
+body [data-testid="stSelectboxVirtualDropdown"] *,
+body [data-testid="stMultiSelectVirtualDropdown"] *,
+body [role="listbox"] *,
+body [role="option"] {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+body [role="option"] {{
+  background-color: {bg} !important;
+  opacity: 1 !important;
+}}
+body [role="option"]:hover,
+body [role="option"][aria-selected="true"],
+body [role="option"][data-highlighted="true"] {{
+  background: {accent} !important;
+  color: {accent_text} !important;
+  -webkit-text-fill-color: {accent_text} !important;
+}}
+body [data-baseweb="popover"] input,
+body [data-baseweb="popover"] [role="combobox"] {{
+  background: {bg} !important;
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+body [data-baseweb="popover"] svg {{ fill: {fg} !important; color: {fg} !important; }}
 </style>""",unsafe_allow_html=True)
 
 # Focus the entry screen on a visual analytics workspace, not a generic landing page.
