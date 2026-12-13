@@ -16,7 +16,7 @@ from template_mapper import suggest_mapping, template_headers, fill_template
 from calculation_engine import AGGREGATIONS, calculate_metric, calculate_ratio, formula_preview
 from copilot_engine import SUPPORTED as COPILOT_OPERATIONS, build_plan, apply_plan, DataFrameHistory
 
-st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide")
+st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide", initial_sidebar_state="collapsed")
 THEMES = {
  "Futuristic Dark": ("#090D1A","#F4F7FF","#8B7CFF","#37D6F5"),
  "Luxury Professional": ("#101113","#F4F1E9","#D7C28A","#9DB4C8"),
