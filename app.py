@@ -484,6 +484,41 @@ body [role="option"]:hover, body [role="option"][aria-selected="true"] {{
   color: {fg} !important;
   -webkit-text-fill-color: {fg} !important;
 }}
+/* Distinctive floating command navigation instead of the default Streamlit tab strip. */
+div[data-testid="stTabs"] {{ margin-top: 1.25rem; }}
+div[data-testid="stTabs"] div[role="tablist"] {{
+  display:flex !important; align-items:center; gap:.48rem !important;
+  padding:.62rem !important; margin:.35rem 0 1.25rem !important;
+  border:1px solid {accent}55 !important; border-radius:18px !important;
+  background:linear-gradient(110deg,{bg}F2 0%,color-mix(in srgb,{bg} 88%,{accent} 12%) 100%) !important;
+  box-shadow:0 10px 30px {accent}12,inset 0 1px 0 #FFFFFF18 !important;
+  overflow-x:auto !important; overflow-y:hidden !important; scrollbar-width:thin;
+}}
+div[data-testid="stTabs"] button[role="tab"] {{
+  flex:0 0 auto !important; min-height:2.65rem !important;
+  padding:.62rem .95rem !important; border:1px solid transparent !important;
+  border-radius:12px !important; background:transparent !important;
+  color:{fg} !important; font-size:.82rem !important; font-weight:650 !important;
+  letter-spacing:.005em !important; transition:all .18s ease !important;
+}}
+div[data-testid="stTabs"] button[role="tab"]:hover {{
+  background:{accent}18 !important; border-color:{accent}55 !important;
+  color:{fg} !important; transform:translateY(-1px);
+}}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
+  background:linear-gradient(135deg,{accent},{accent2}) !important;
+  border:1px solid {accent} !important; color:{accent_text} !important;
+  box-shadow:0 5px 16px {accent}38 !important; font-weight:800 !important;
+}}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {{
+  color:{accent_text} !important; -webkit-text-fill-color:{accent_text} !important;
+}}
+div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {{ display:none !important; }}
+div[data-testid="stTabs"] [data-baseweb="tab-border"] {{ display:none !important; }}
+@media(max-width:760px) {{
+  div[data-testid="stTabs"] div[role="tablist"] {{ border-radius:14px !important; padding:.45rem !important; gap:.35rem !important; }}
+  div[data-testid="stTabs"] button[role="tab"] {{ font-size:.76rem !important; min-height:2.45rem !important; padding:.5rem .72rem !important; }}
+}}
 </style>""",unsafe_allow_html=True)
 
 # Focus the entry screen on a visual analytics workspace, not a generic landing page.
@@ -617,7 +652,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report,excel_report=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck","PDF report","Excel report"])
+overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report,excel_report=st.tabs(["◫  Overview","◈  Analytics","⌕  Explore data","✧  Insights","↗  Forecast lab","ƒx  AI calculations","▤  Copilot","◎  Ask AI","◉  3D lab","▧  Pitch deck","▤  PDF report","▦  Excel report"])
 
 with overview:
     st.markdown(f"""
