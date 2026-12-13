@@ -54,6 +54,24 @@ The report is generated locally in the Streamlit app session with ReportLab. It 
 The workbook contains an executive summary, detected KPI analysis, column-level data quality, verified descriptive facts, statistical review flags, and investigation prompts. Configure an optional dashboard chart by choosing a dimension, measure or record count, aggregation, and chart type; the exported chart and its source data are editable in Excel. When available, a KPI totals chart is included on the summary sheet. Tables are filterable, headers are styled, and worksheets use frozen header rows. Statistical flags are review prompts, not confirmed errors or causes. The workbook is generated locally from the selected dataset and its existing analytics profile.
 
 
+## Release readiness
+
+The automated regression suite covers the analytics engine, bulk upload, calculations, spreadsheet copilot, PowerPoint generation, PDF generation, and Excel report generation.
+
+Before presenting a deployment as production-ready, complete this manual smoke-test checklist with a representative, non-sensitive dataset:
+
+- [ ] Open the welcome page and enter the synthetic demo.
+- [ ] Switch between Futuristic Dark, Luxury Professional, and Modern Minimal; check contrast and text legibility.
+- [ ] Review Executive overview, Universal analytics, Explore data, Insights & actions, and Forecast lab.
+- [ ] Exercise AI calculations, Spreadsheet copilot, and Ask your data; verify previews and outputs.
+- [ ] Open the 3D lab with at least three numeric fields and confirm the conditional 3D view behaves as expected.
+- [ ] Generate and open the PowerPoint, PDF, and Excel exports.
+- [ ] Repeat key workflows at desktop, tablet, and phone widths; check horizontal overflow, readable labels, and reachable controls.
+- [ ] Navigate interactive controls with a keyboard and confirm visible focus.
+- [ ] Confirm the deployed Streamlit app has finished rebuilding from the latest main commit.
+
+Automated tests do not replace browser/device visual checks. This repository does not currently include automated end-to-end browser tests, and performance under large workloads has not been benchmarked. Treat those as unverified until separately tested.
+
 ## Run locally
 ```bash
 pip install -r requirements.txt
