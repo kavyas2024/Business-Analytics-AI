@@ -19,6 +19,15 @@ PALETTES = {
 }
 
 
+def _contrast_font(hex_color):
+    """Return a readable black/white font for a solid background colour."""
+    value = hex_color.lstrip("#")
+    channels = [int(value[i:i+2], 16) / 255 for i in (0, 2, 4)]
+    linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+    luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return "000000" if (luminance + 0.05) / 0.05 >= 4.5 else "FFFFFF"
+
+
 def _safe_text(value):
     """Keep untrusted text literal in Excel rather than interpreting it as a formula."""
     if value is None:
@@ -71,7 +80,7 @@ def _style_sheet(ws, palette, has_header=True):
     if has_header and ws.max_row:
         for cell in ws[1]:
             cell.fill = PatternFill("solid", fgColor=navy)
-            cell.font = Font(name="Aptos", bold=True, color="FFFFFF", size=10)
+            cell.font = Font(name="Aptos", bold=True, color=_contrast_font(navy), size=10)
             cell.alignment = Alignment(vertical="center", wrap_text=True)
         ws.row_dimensions[1].height = 28
     for row in ws.iter_rows(min_row=2):
@@ -102,7 +111,7 @@ def create_excel_report(report, summary, source_name, dataframe, title="Business
     overview.sheet_view.zoomScale = 90
     overview.merge_cells("A1:F1")
     overview["A1"] = _safe_text(title)
-    overview["A1"].font = Font(name="Aptos Display", size=20, bold=True, color="FFFFFF")
+    overview["A1"].font = Font(name="Aptos Display", size=20, bold=True, color=_contrast_font(palette["navy"]))
     overview["A1"].fill = PatternFill("solid", fgColor=palette["navy"])
     overview["A1"].alignment = Alignment(vertical="center")
     overview.row_dimensions[1].height = 38
