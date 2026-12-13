@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question, infer_field_roles, build_segment_analysis, build_universal_insights
 from deck_generator import create_pitch_deck
+from report_generator import create_pdf_report
 from adaptive_atmosphere import apply_adaptive_atmosphere
 from bulk_upload import profile_uploads, combine_compatible
 from template_mapper import suggest_mapping, template_headers, fill_template
@@ -176,7 +177,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck"])
+overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck","PDF report"])
 
 with overview:
     st.subheader("Business snapshot")
@@ -495,3 +496,22 @@ with deck:
         data=create_pitch_deck(report,summary,df,title,style)
         st.download_button("Download editable PowerPoint",data=data,file_name="business_analytics_ai_insights.pptx",mime="application/vnd.openxmlformats-officedocument.presentationml.presentation")
         st.success("Presentation generated. Validate assumptions and business context before presenting.")
+
+with pdf_report:
+    st.subheader("Generate a decision-ready PDF report")
+    st.write("Create a shareable report from the selected dataset, including its executive readout, detected measures, verified facts, statistical review flags, and recommended investigations.")
+    pdf_title = st.text_input("Report title", "Business Performance & Insights", key="pdf_report_title")
+    pdf_style = st.selectbox("PDF report style", ["Corporate", "Futuristic", "Executive"], key="pdf_report_style")
+    if st.button("Generate PDF report", type="primary", key="generate_pdf_report"):
+        try:
+            pdf_bytes = create_pdf_report(report, summary, source_name, pdf_title, pdf_style)
+            st.download_button(
+                "Download PDF report",
+                data=pdf_bytes,
+                file_name="business_analytics_ai_report.pdf",
+                mime="application/pdf",
+                key="download_pdf_report",
+            )
+            st.success("PDF report generated. Review field definitions and business context before sharing.")
+        except Exception as exc:
+            st.error(f"Unable to generate the PDF report: {exc}")
