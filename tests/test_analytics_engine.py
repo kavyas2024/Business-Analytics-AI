@@ -47,6 +47,19 @@ class AnalyticsEngineTests(unittest.TestCase):
         self.assertEqual(result["frequency"], "MS")
         self.assertEqual(result["history_periods"], 10)
         self.assertEqual(len(result["future"]), 3)
+    def test_forecast_does_not_fill_empty_calendar_periods_with_zero(self):
+        dates = pd.to_datetime([
+            "2026-01-03", "2026-01-21", "2026-02-04", "2026-02-18",
+            "2026-04-02", "2026-04-19", "2026-05-06", "2026-05-23",
+            "2026-07-08", "2026-07-21", "2026-08-11", "2026-08-27",
+            "2026-10-03", "2026-10-19", "2026-11-07", "2026-11-23"
+        ])
+        data = pd.DataFrame({"Order Date": dates, "Revenue": range(100, 260, 10)})
+        result = build_forecast(data, "Order Date", "Revenue", 2)
+        self.assertTrue(result["available"], result.get("reason"))
+        self.assertEqual(result["frequency"], "MS")
+        self.assertEqual(result["history_periods"], 8)
+
     def test_short_forecast_is_withheld(self):
         r=build_forecast(self.df.head(5),"Order Date","Revenue",2)
         self.assertFalse(r["available"])
