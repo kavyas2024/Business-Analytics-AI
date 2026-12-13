@@ -654,6 +654,58 @@ body div[data-baseweb="popover"] [role="option"][aria-selected="true"] {{
   fill: {fg} !important;
 }}
 
+/* LAST-WINS theme surfaces for Streamlit controls. Keep these after all component rules. */
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  color: {fg} !important;
+  border: 1px solid {accent} !important;
+  color-scheme: {{"light" if theme == "Modern Minimal" else "dark"}} !important;
+}}
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] *,
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] *,
+html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] *,
+html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: 1 !important;
+}}
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] svg,
+html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] svg {{
+  fill: {fg} !important;
+  color: {fg} !important;
+}}
+/* Streamlit uploaded-file row: force the chip and every text wrapper to the active palette. */
+html body [data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
+html body [data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  border: 1px solid {accent} !important;
+  border-radius: 10px !important;
+}}
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] *,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] span,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] p,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] small {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: 1 !important;
+}}
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button {{
+  background: transparent !important;
+  color: {fg} !important;
+  border: 0 !important;
+}}
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button svg {{
+  color: {fg} !important;
+  fill: {fg} !important;
+}}
+
 </style>""",unsafe_allow_html=True)
 
 # Focus the entry screen on a visual analytics workspace, not a generic landing page.
