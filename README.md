@@ -25,6 +25,7 @@ A Streamlit decision-intelligence prototype that turns uploaded CSV/Excel data i
 - Interactive 2D exploration and conditional true 3D scatter
 - Editable PowerPoint decision presentation
 - One-click PDF analytics report with executive summary, KPI table, verified facts, statistical flags, investigation prompts, and methodology notes
+- Customizable Excel dashboard builder with selectable dimension, measure, aggregation, and editable Excel bar/line/pie charts
 - Regression tests for upload/mapping, analytics, deterministic calculations, and Universal Analytics with GitHub Actions CI
 
 ## Generate a PDF report
@@ -52,7 +53,7 @@ The report is generated locally in the Streamlit app session with ReportLab. It 
 4. Choose whether to include the original selected dataset in a **Raw Data** worksheet.
 5. Generate and download the Excel analytics workbook.
 
-The workbook contains an executive summary, detected KPI analysis, column-level data quality, verified descriptive facts, statistical review flags, and investigation prompts. When available, a KPI totals chart is included on the summary sheet. Tables are filterable, headers are styled, and worksheets use frozen header rows. Statistical flags are review prompts, not confirmed errors or causes. The workbook is generated locally from the selected dataset and its existing analytics profile.
+The workbook contains an executive summary, detected KPI analysis, column-level data quality, verified descriptive facts, statistical review flags, and investigation prompts. Configure an optional dashboard chart by choosing a dimension, measure or record count, aggregation, and chart type; the exported chart and its source data are editable in Excel. When available, a KPI totals chart is included on the summary sheet. Tables are filterable, headers are styled, and worksheets use frozen header rows. Statistical flags are review prompts, not confirmed errors or causes. The workbook is generated locally from the selected dataset and its existing analytics profile.
 
 ## Run locally
 ```bash
