@@ -5,6 +5,7 @@ import re
 from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question, infer_field_roles, build_segment_analysis, build_universal_insights
 from deck_generator import create_pitch_deck
 from report_generator import create_pdf_report
+from excel_report_generator import create_excel_report
 from adaptive_atmosphere import apply_adaptive_atmosphere
 from bulk_upload import profile_uploads, combine_compatible
 from template_mapper import suggest_mapping, template_headers, fill_template
@@ -178,7 +179,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck","PDF report"])
+overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report,excel_report=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck","PDF report","Excel report"])
 
 with overview:
     st.subheader("Business snapshot")
@@ -517,3 +518,25 @@ with pdf_report:
             st.success("PDF report generated. Review field definitions and business context before sharing.")
         except Exception as exc:
             st.error(f"Unable to generate the PDF report: {exc}")
+
+
+with excel_report:
+    st.subheader("Generate a decision-ready Excel analytics workbook")
+    st.write("Create a formatted workbook from the selected dataset and its existing analytics profile. The workbook separates executive context, KPI analysis, data quality, verified facts, statistical flags, and investigation prompts.")
+    excel_title = st.text_input("Excel report title", "Business Performance & Insights", key="excel_report_title")
+    excel_style = st.selectbox("Excel workbook style", ["Corporate", "Futuristic", "Executive"], key="excel_report_style")
+    include_raw_data = st.checkbox("Include the original selected dataset as a Raw Data worksheet", value=True, key="excel_include_raw_data")
+    if st.button("Generate Excel analytics report", type="primary", key="generate_excel_report"):
+        try:
+            excel_bytes = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data)
+            safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", excel_title.strip()).strip("_-") or "business_analytics_ai_report"
+            st.download_button(
+                "Download Excel analytics report",
+                data=excel_bytes,
+                file_name=f"{safe_excel_title[:80]}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="download_excel_report",
+            )
+            st.success("Excel analytics workbook generated. Review field definitions and business context before sharing.")
+        except Exception as exc:
+            st.error(f"Unable to generate the Excel report: {exc}")
