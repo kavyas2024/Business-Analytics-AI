@@ -29,6 +29,11 @@ bg,fg,accent,accent2=THEMES[theme]
 def render_chart(fig, height=None):
     """Apply the active workspace theme consistently to Plotly figures."""
     axis_color = "rgba(148,163,184,0.28)" if theme != "Modern Minimal" else "rgba(71,85,105,0.22)"
+    palette = {
+        "Futuristic Dark": ["#37D6F5", "#8B7CFF", "#4ADE80", "#FBBF24", "#F472B6", "#94A3B8"],
+        "Luxury Professional": ["#D7C28A", "#9DB4C8", "#F4F1E9", "#7C8A78", "#B58B72", "#7D8490"],
+        "Modern Minimal": ["#5865D9", "#087F78", "#E59B45", "#8B5CF6", "#D66A86", "#64748B"],
+    }[theme]
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
@@ -37,6 +42,8 @@ def render_chart(fig, height=None):
         legend={"font": {"color": fg}},
         margin={"l": 18, "r": 18, "t": 58, "b": 24},
         hoverlabel={"bgcolor": bg, "font": {"color": fg}},
+        colorway=palette,
+        transition={"duration": 420, "easing": "cubic-in-out"},
     )
     fig.update_xaxes(showgrid=True, gridcolor=axis_color, zerolinecolor=axis_color, tickfont={"color": fg}, title_font={"color": fg})
     fig.update_yaxes(showgrid=True, gridcolor=axis_color, zerolinecolor=axis_color, tickfont={"color": fg}, title_font={"color": fg})
@@ -86,6 +93,17 @@ div[data-testid="stVerticalBlockBorderWrapper"]{{border-color:{accent}35!importa
 .welcome-pills{{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}}
 .welcome-pill{{padding:8px 12px;border-radius:999px;border:1px solid {accent}55;background:{accent}12;color:{fg};font-size:.78rem;font-weight:650}}
 .welcome-card{{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}}
+.dashboard-intro{{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:4px 0 18px}}
+.dashboard-eyebrow{{font-size:.72rem;letter-spacing:.18em;font-weight:800;color:{accent};text-transform:uppercase}}
+.dashboard-heading{{font-size:clamp(1.65rem,3vw,2.45rem);font-weight:820;letter-spacing:-.04em;color:{fg};margin:.25rem 0}}
+.dashboard-subtitle{{color:{fg};opacity:.68;font-size:.94rem;max-width:650px}}
+.dashboard-panel{{border:1px solid {accent}40;border-radius:20px;padding:18px 20px;background:linear-gradient(145deg,{accent}12,{bg}B8);box-shadow:0 14px 36px {accent}0D}}
+.dashboard-panel-title{{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:{accent};margin-bottom:8px}}
+div[data-testid="stMetric"]{{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}}
+div[data-testid="stMetric"]:hover{{transform:translateY(-3px);border-color:{accent}AA;box-shadow:0 14px 34px {accent}20}}
+div[data-testid="stMetric"] label{{font-size:.76rem!important;letter-spacing:.04em;opacity:.78}}
+div[data-testid="stMetricValue"]{{font-weight:800;letter-spacing:-.035em}}
+@media(max-width:760px){{.dashboard-intro{{display:block}}.dashboard-panel{{padding:14px}}}}
 .welcome-card:hover{{transform:translateY(-5px);border-color:{accent}AA;box-shadow:0 18px 42px {accent}20}}
 @keyframes orbit-spin{{to{{transform:rotate(360deg)}}}}
 @media(max-width:760px){{.welcome-shell{{grid-template-columns:1fr}}.welcome-visual{{min-height:230px;order:-1}}.orbit.orbit-two{{width:220px;height:220px}}.orbit{{width:170px;height:170px}}.orbit.orbit-three{{width:118px;height:118px}}}}
@@ -227,20 +245,45 @@ if template_upload is not None:
 overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report,excel_report=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck","PDF report","Excel report"])
 
 with overview:
-    st.subheader("Business snapshot")
+    st.markdown(f"""
+    <div class="dashboard-intro">
+      <div>
+        <div class="dashboard-eyebrow">Executive command center · {theme}</div>
+        <div class="dashboard-heading">Your business, at a glance.</div>
+        <div class="dashboard-subtitle">A live overview of dataset coverage, quality signals and the measures detected in your file.</div>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
     a,b,c,d=st.columns(4)
-    a.metric("Records",f"{report['rows']:,}"); b.metric("Fields",f"{report['cols']:,}")
-    c.metric("Missing cells",f"{report['missing']:,}"); d.metric("Duplicate rows",f"{report['duplicates']:,}")
-    st.markdown("### Executive readout"); st.write(summary)
-    left,right=st.columns([1.2,1])
+    a.metric("Total records",f"{report['rows']:,}",help="Number of rows in the selected dataset.")
+    b.metric("Data fields",f"{report['cols']:,}",help="Number of columns available for analysis.")
+    c.metric("Missing cells",f"{report['missing']:,}",help="Blank or missing values across all fields.")
+    d.metric("Duplicate rows",f"{report['duplicates']:,}",help="Rows duplicated across every column.")
+    left,right=st.columns([1.15,1])
     with left:
-        st.markdown("### Verified facts")
-        for fact in report["facts"]: st.markdown(f"- {fact}")
+        st.markdown('<div class="dashboard-panel"><div class="dashboard-panel-title">Executive readout</div></div>',unsafe_allow_html=True)
+        st.write(summary)
+        st.markdown('<div class="dashboard-panel"><div class="dashboard-panel-title">Verified facts from your data</div></div>',unsafe_allow_html=True)
+        if report["facts"]:
+            for fact in report["facts"]:
+                st.markdown(f"- {fact}")
+        else:
+            st.info("No additional verified facts were generated for this dataset.")
     with right:
-        quality=pd.DataFrame({"Check":["Complete cells","Missing cells","Duplicate rows"],"Count":[report["total_cells"]-report["missing"],report["missing"],report["duplicates"]]})
-        st.plotly_chart(render_chart(px.bar(quality,x="Check",y="Count",title="Data quality profile")),use_container_width=True)
+        st.markdown('<div class="dashboard-panel"><div class="dashboard-panel-title">Data quality composition</div></div>',unsafe_allow_html=True)
+        complete_cells=max(0,report["total_cells"]-report["missing"])
+        quality=pd.DataFrame({"Status":["Complete cells","Missing cells"],"Count":[complete_cells,report["missing"]]})
+        if report["total_cells"] > 0:
+            quality_chart=px.pie(quality,names="Status",values="Count",hole=.72)
+            quality_chart.update_traces(textposition="outside",textinfo="percent+label",hovertemplate="%{label}: %{value:,} cells<extra></extra>")
+            quality_chart.update_layout(showlegend=False,margin={"l":12,"r":12,"t":24,"b":24},annotations=[{"text":f"{(complete_cells/report['total_cells']):.0%}<br><sup>complete</sup>","x":.5,"y":.5,"showarrow":False,"font":{"size":22,"color":fg}}])
+            st.plotly_chart(render_chart(quality_chart,height=300),use_container_width=True)
+        else:
+            st.info("Quality composition is unavailable because the dataset contains no cells.")
+        st.caption(f"{report['missing']:,} missing cells · {report['duplicates']:,} duplicate rows")
     if report["kpis"]:
         st.markdown("### Detected business measures")
+        st.caption("Totals below are calculated from the numeric fields identified by the analytics engine.")
         cols=st.columns(min(3,len(report["kpis"])))
         for i,k in enumerate(report["kpis"][:3]):
             cols[i].metric(k["field"],f"{k['total']:,.2f}",help=f"Detected as {k['type']}; calculated as a sum.")
