@@ -521,14 +521,41 @@ with pdf_report:
 
 
 with excel_report:
-    st.subheader("Generate a decision-ready Excel analytics workbook")
-    st.write("Create a formatted workbook from the selected dataset and its existing analytics profile. The workbook separates executive context, KPI analysis, data quality, verified facts, statistical flags, and investigation prompts.")
+    st.subheader("Build a customizable Excel analytics dashboard")
+    st.write("Choose a business dimension, measure, aggregation and chart style. The exported Excel chart remains editable in Excel.")
     excel_title = st.text_input("Excel report title", "Business Performance & Insights", key="excel_report_title")
     excel_style = st.selectbox("Excel workbook style", ["Corporate", "Futuristic", "Executive"], key="excel_report_style")
     include_raw_data = st.checkbox("Include the original selected dataset as a Raw Data worksheet", value=True, key="excel_include_raw_data")
+    dashboard_config = None
+    if report["categories"]:
+        st.markdown("#### Dashboard chart builder")
+        d1, d2, d3, d4 = st.columns(4)
+        dashboard_dimension = d1.selectbox("Group by", report["categories"], key="excel_dashboard_dimension")
+        dashboard_measure_options = ["Record count"] + list(report["numeric"])
+        dashboard_measure = d2.selectbox("Measure", dashboard_measure_options, key="excel_dashboard_measure")
+        dashboard_aggregation = d3.selectbox("Aggregation", ["Sum", "Average", "Count"], key="excel_dashboard_aggregation")
+        dashboard_chart_type = d4.selectbox("Chart style", ["Bar", "Line", "Pie"], key="excel_dashboard_chart")
+        if dashboard_measure == "Record count":
+            dashboard_aggregation = "Count"
+            preview = df.groupby(dashboard_dimension, dropna=False).size().rename("Records").reset_index()
+            preview_measure = "Records"
+        else:
+            preview = df[[dashboard_dimension, dashboard_measure]].copy()
+            preview[dashboard_measure] = pd.to_numeric(preview[dashboard_measure], errors="coerce")
+            grouped = preview.groupby(dashboard_dimension, dropna=False)[dashboard_measure].agg({"Sum": "sum", "Average": "mean", "Count": "count"}[dashboard_aggregation]).reset_index()
+            preview = grouped
+            preview_measure = dashboard_measure
+        preview = preview.replace([float("inf"), float("-inf")], pd.NA).dropna().sort_values(preview_measure, ascending=False).head(20)
+        if not preview.empty:
+            st.plotly_chart(render_chart(px.bar(preview, x=dashboard_dimension, y=preview_measure, title=f"{dashboard_aggregation} by {dashboard_dimension}")), use_container_width=True)
+            dashboard_config = {"dimension": dashboard_dimension, "measure": None if dashboard_measure == "Record count" else dashboard_measure, "aggregation": dashboard_aggregation, "chart_type": dashboard_chart_type}
+        else:
+            st.info("No valid values are available for this dashboard selection.")
+    else:
+        st.info("A customizable dashboard needs at least one categorical or dimension field.")
     if st.button("Generate Excel analytics report", type="primary", key="generate_excel_report"):
         try:
-            excel_bytes = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data)
+            excel_bytes = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data, dashboard_config)
             safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", excel_title.strip()).strip("_-") or "business_analytics_ai_report"
             st.download_button(
                 "Download Excel analytics report",
@@ -537,6 +564,6 @@ with excel_report:
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 key="download_excel_report",
             )
-            st.success("Excel analytics workbook generated. Review field definitions and business context before sharing.")
+            st.success("Excel analytics workbook generated with your selected dashboard configuration. Review field definitions and business context before sharing.")
         except Exception as exc:
             st.error(f"Unable to generate the Excel report: {exc}")
