@@ -254,38 +254,35 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .stApp [data-testid="stNotification"] {{
     background-color: color-mix(in srgb, {bg} 88%, {accent} 12%) !important;
 }}
+/* Strong theme foreground for app content and the sidebar, including nested labels. */
+.stApp, [data-testid="stSidebar"] {{ color: var(--app-fg) !important; }}
+.stApp [data-testid="stMarkdownContainer"] *,
+.stApp [data-testid="stCaptionContainer"] *,
+[data-testid="stSidebar"] *,
+.stApp [data-testid="stMetric"] *,
+.stApp [data-testid="stFileUploader"] *,
+.stApp [data-testid="stSelectbox"] *,
+.stApp [data-testid="stMultiSelect"] *,
+.stApp [data-testid="stTabs"] button,
+.stApp [data-testid="stRadio"] label,
+.stApp [data-testid="stCheckbox"] label {{
+    color: var(--app-fg) !important;
+    -webkit-text-fill-color: var(--app-fg) !important;
+}}
+.workspace-header {{ padding: 8px 0 18px; margin-bottom: 18px; border-bottom: 1px solid {accent}55; }}
+.workspace-eyebrow {{ color: {accent} !important; font-size: .72rem; font-weight: 800; letter-spacing: .16em; margin-bottom: 8px; }}
+.workspace-header h1 {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1.12; margin: 0 0 8px; }}
+.workspace-header p {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; opacity: .82; margin: 0; }}
 </style>""",unsafe_allow_html=True)
 
-if not uploads and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
-    st.markdown(f"""
-    <section class="welcome-shell">
-      <div>
-        <div class="welcome-eyebrow">✦ YOUR DATA. A CLEARER DIRECTION.</div>
-        <h1 class="welcome-heading">Make your data <span>mean more.</span></h1>
-        <p class="welcome-lede">A decision-intelligence workspace that turns spreadsheets into understandable signals, interactive exploration and confident next steps.</p>
-        <div class="welcome-pills"><span class="welcome-pill">✧ Automatic analysis</span><span class="welcome-pill">◈ Interactive dashboards</span><span class="welcome-pill">↗ Decision-ready reports</span></div>
-      </div>
-      <div class="welcome-visual" aria-label="Abstract orbiting analytics symbol">
-        <div class="orbit orbit-two"></div><div class="orbit"></div><div class="orbit orbit-three"></div><div class="core-mark">✦</div>
-      </div>
-    </section>
-    """,unsafe_allow_html=True)
-    c1,c2,c3=st.columns(3)
-    with c1: st.markdown('<div class="welcome-card"><div class="welcome-kicker">01 · DISCOVER</div><div class="welcome-title">Automatic analysis</div><div class="welcome-copy">Profile your data, calculate key measures and surface patterns without building charts manually.</div></div>',unsafe_allow_html=True)
-    with c2: st.markdown('<div class="welcome-card"><div class="welcome-kicker">02 · UNDERSTAND</div><div class="welcome-title">Evidence-led insights</div><div class="welcome-copy">Separate verified facts from statistical flags, explanations and suggested next steps.</div></div>',unsafe_allow_html=True)
-    with c3: st.markdown('<div class="welcome-card"><div class="welcome-kicker">03 · PRESENT</div><div class="welcome-title">Decision-ready stories</div><div class="welcome-copy">Explore interactive dashboards and generate an editable PowerPoint pitch deck.</div></div>',unsafe_allow_html=True)
-    st.markdown("<div style='height:12px'></div>",unsafe_allow_html=True)
-    left,right=st.columns([1,2])
-    with left:
-        if st.button("✦ Explore the live demo",type="primary",use_container_width=True):
-            st.session_state.workspace_entered=True
-            st.session_state.demo=True
-            st.rerun()
-    with right:
-        st.caption("Your workspace opens with the synthetic retail demo, or upload your own Excel/CSV file from the sidebar.")
-    st.stop()
-
-st.markdown(f'<div class="hero"><small>DECISION INTELLIGENCE WORKSPACE · {theme.upper()}</small><h1>From raw data to business decisions.</h1><p>Discover the signal. Validate the evidence. Decide what to do next.</p></div>',unsafe_allow_html=True)
+# Keep the first screen focused on the analytics workspace, not a separate landing page.
+st.markdown(f"""
+<div class="workspace-header">
+  <div class="workspace-eyebrow">BUSINESS ANALYTICS AI · {theme.upper()}</div>
+  <h1>Business Analytics Workspace</h1>
+  <p>Upload a spreadsheet to analyse it, explore insights, forecast trends and prepare reports.</p>
+</div>
+""", unsafe_allow_html=True)
 
 if uploads:
     intake = profile_uploads(uploads)
