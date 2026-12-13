@@ -34,11 +34,11 @@ class BulkUploadTests(unittest.TestCase):
     def test_header_only_csv_is_rejected_as_no_data_rows(self):
         from bulk_upload import read_upload
         with self.assertRaisesRegex(ValueError, "no data rows"):
-            read_upload(csv_upload("headers.csv", "Region,Sales\\n"))
+            read_upload(csv_upload("headers.csv", "Region,Sales\n"))
 
     def test_utf8_bom_csv_reads_clean_headers(self):
         from bulk_upload import read_upload
-        upload = NamedBytesIO("\\ufeffRegion,Sales\\nNorth,10\\n".encode("utf-8"), "bom.csv")
+        upload = NamedBytesIO("\ufeffRegion,Sales\nNorth,10\n".encode("utf-8"), "bom.csv")
         frame = read_upload(upload)
         self.assertEqual(list(frame.columns), ["Region", "Sales"])
         self.assertEqual(frame.iloc[0]["Region"], "North")
