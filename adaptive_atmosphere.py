@@ -87,30 +87,49 @@ def detect_sector(df):
         return "Mixed-sector dataset", score, None
     return best, score, _SECTORS[best]
 
-def apply_adaptive_atmosphere(df):
-    """Apply a lightweight sector-aware background without changing data or charts."""
+def apply_adaptive_atmosphere(df, theme="Futuristic Dark"):
+    """Apply a sector-aware atmosphere while respecting the selected visual identity."""
     sector, score, style = detect_sector(df)
-    if style:
-        bg1, accent, accent2 = style["colors"]
-        glow = style["glow"]
-        st.markdown(f"""
-        <style>
-        .stApp {{
-            background: {glow}, linear-gradient(145deg, {bg1} 0%, #090D1A 72%, {accent}18 100%) !important;
-            background-attachment: fixed !important;
-        }}
-        .stApp:before {{
-            opacity: .12 !important;
-            background-image: linear-gradient({accent}18 1px, transparent 1px),
-                              linear-gradient(90deg, {accent}18 1px, transparent 1px) !important;
-        }}
-        div[data-testid="stMetric"] {{
-            border-color: {accent}66 !important;
-            box-shadow: 0 8px 28px {accent}14 !important;
-        }}
-        </style>
-        """, unsafe_allow_html=True)
-        st.caption(f"✦ Adaptive atmosphere · {sector} · inferred from dataset structure")
+    theme_tokens = {
+        "Futuristic Dark": {"base": "#090D1A", "surface": "#11182A", "grid": "rgba(139,124,255,.12)", "glow_alpha": ".26"},
+        "Luxury Professional": {"base": "#101113", "surface": "#191A1D", "grid": "rgba(215,194,138,.10)", "glow_alpha": ".18"},
+        "Modern Minimal": {"base": "#F4F6FA", "surface": "#FFFFFF", "grid": "rgba(88,101,217,.09)", "glow_alpha": ".14"},
+    }
+    token = theme_tokens.get(theme, theme_tokens["Futuristic Dark"])
+    sector_accent = style["colors"][1] if style else "#8B7CFF"
+    sector_accent2 = style["colors"][2] if style else "#37D6F5"
+    # Keep the chosen identity in control; sector detection only changes the ambient glow.
+    if theme == "Luxury Professional":
+        accent, accent2 = "#D7C28A", "#9DB4C8"
+    elif theme == "Modern Minimal":
+        accent, accent2 = "#5865D9", "#087F78"
     else:
-        st.caption(f"✦ Adaptive atmosphere · {sector} · using the universal visual identity")
+        accent, accent2 = sector_accent, sector_accent2
+    if theme == "Modern Minimal":
+        base = token["base"]
+        gradient = f"radial-gradient(ellipse at 12% 8%, {accent}18 0%, transparent 34%), radial-gradient(ellipse at 88% 82%, {accent2}14 0%, transparent 32%), linear-gradient(145deg, {base} 0%, #EDF1F8 58%, {accent}0C 100%)"
+    else:
+        base = token["base"]
+        gradient = f"radial-gradient(ellipse at 12% 8%, {accent}38 0%, transparent 36%), radial-gradient(ellipse at 88% 82%, {accent2}25 0%, transparent 34%), linear-gradient(145deg, {base} 0%, {token['surface']} 58%, {accent}16 100%)"
+    st.markdown(f"""
+    <style>
+    .stApp {{
+        background: {gradient} !important;
+        background-attachment: fixed !important;
+    }}
+    .stApp:before {{
+        opacity: .18 !important;
+        background-image: linear-gradient({accent}16 1px, transparent 1px),
+                          linear-gradient(90deg, {accent}16 1px, transparent 1px) !important;
+        background-size: 52px 52px !important;
+        mask-image: linear-gradient(to bottom, black, transparent 82%) !important;
+    }}
+    div[data-testid="stMetric"] {{
+        border-color: {accent}55 !important;
+        box-shadow: 0 8px 28px {accent}12 !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    description = f"{theme} · {sector}" if style else f"{theme} · {sector}"
+    st.caption(f"✦ Adaptive atmosphere · {description} · visual identity preserved")
     return sector
