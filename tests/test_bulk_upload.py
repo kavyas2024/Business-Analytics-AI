@@ -26,6 +26,28 @@ class BulkUploadTests(unittest.TestCase):
     def test_duplicate_headers_are_made_unique(self):
         self.assertEqual(make_unique_headers(["Sales", "Sales", ""]), ["Sales", "Sales_2", "Unnamed"])
 
+    def test_empty_csv_gets_clear_validation_message(self):
+        from bulk_upload import read_upload
+        with self.assertRaisesRegex(ValueError, "empty or has no readable column headers"):
+            read_upload(csv_upload("empty.csv", ""))
+
+    def test_header_only_csv_is_rejected_as_no_data_rows(self):
+        from bulk_upload import read_upload
+        with self.assertRaisesRegex(ValueError, "no data rows"):
+            read_upload(csv_upload("headers.csv", "Region,Sales\n"))
+
+    def test_utf8_bom_csv_reads_clean_headers(self):
+        from bulk_upload import read_upload
+        upload = NamedBytesIO("\ufeffRegion,Sales\nNorth,10\n".encode("utf-8"), "bom.csv")
+        frame = read_upload(upload)
+        self.assertEqual(list(frame.columns), ["Region", "Sales"])
+        self.assertEqual(frame.iloc[0]["Region"], "North")
+
+    def test_profile_isolates_empty_upload_failure(self):
+        result = profile_uploads([csv_upload("empty.csv", "")])[0]
+        self.assertEqual(result["status"], "Failed")
+        self.assertIn("empty or has no readable column headers", result["error"])
+
     def test_each_upload_is_validated_independently(self):
         results = profile_uploads([
             csv_upload("good.csv", "Region,Sales\nNorth,10\n"),
