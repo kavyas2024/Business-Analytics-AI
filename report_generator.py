@@ -76,7 +76,7 @@ def create_pdf_report(report, summary, source_name, title="Business Analytics Re
     palette = PALETTES.get(style, PALETTES["Corporate"])
     ink, accent, muted, paper = (colors.HexColor(palette[key]) for key in ("ink", "accent", "muted", "paper"))
     def contrast_text(color):
-        rgb = [channel / 255 for channel in color.rgb()]
+        rgb = color.rgb()
         linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
         luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
         return colors.black if (luminance + 0.05) / 0.05 >= 4.5 else colors.white
