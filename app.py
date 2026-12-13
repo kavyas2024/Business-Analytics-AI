@@ -290,34 +290,125 @@ with overview:
 
 
 with universal:
-    st.subheader("Universal Analytics AI")
-    st.write("Schema-aware analysis that works across business, operational and people datasets. Field roles are inferred from data types and value patterns—not from the file name.")
-    roles=infer_field_roles(df)
-    role_frame=pd.DataFrame(roles)[["field","role","dtype","non_missing","missing","unique","unique_ratio"]]
-    role_frame["unique_ratio"]=role_frame["unique_ratio"].map(lambda value:f"{value:.1%}")
-    st.markdown("### Field intelligence")
-    st.dataframe(role_frame,use_container_width=True,hide_index=True)
+    st.markdown(f"""
+    <div class="dashboard-intro">
+      <div>
+        <div class="dashboard-eyebrow">Cross-industry intelligence · {theme}</div>
+        <div class="dashboard-heading">Find the story inside your data.</div>
+        <div class="dashboard-subtitle">Explore inferred field roles, evidence-backed signals and interactive comparisons—without assuming what industry your data comes from.</div>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    roles = infer_field_roles(df)
+    role_counts = pd.Series([item["role"].replace("_", " ").title() for item in roles]).value_counts()
+    role_lookup = {item["field"]: item for item in roles}
+    dimensions = [item["field"] for item in roles if item["role"] == "dimension"]
+    measures = [item["field"] for item in roles if item["role"] == "measure"]
+    time_fields = [item["field"] for item in roles if item["role"] == "time"]
+    identifiers = [item["field"] for item in roles if item["role"] == "identifier"]
+    text_fields = [item["field"] for item in roles if item["role"] == "text"]
+
+    st.markdown("### Your dataset, decoded")
+    metric_cols = st.columns(4)
+    metric_cols[0].metric("Dimensions", f"{len(dimensions):,}", help="Fields inferred as useful grouping categories.")
+    metric_cols[1].metric("Measures", f"{len(measures):,}", help="Numeric fields available for quantitative comparison.")
+    metric_cols[2].metric("Time fields", f"{len(time_fields):,}", help="Fields inferred as dates or time periods.")
+    metric_cols[3].metric("Other fields", f"{len(identifiers) + len(text_fields):,}", help="Identifiers and high-cardinality text fields.")
+
+    field_col, role_col = st.columns([1.55, 1])
+    with field_col:
+        st.markdown("#### Field intelligence")
+        if roles:
+            role_frame = pd.DataFrame(roles)[["field", "role", "dtype", "non_missing", "missing", "unique", "unique_ratio"]].copy()
+            role_frame["role"] = role_frame["role"].str.replace("_", " ").str.title()
+            role_frame["unique_ratio"] = role_frame["unique_ratio"].map(lambda value: f"{value:.1%}")
+            st.dataframe(role_frame, use_container_width=True, hide_index=True)
+            st.caption("Roles are inferred from data types, cardinality and conservative field-name clues. Review them before relying on automated interpretation.")
+        else:
+            st.info("No fields are available to classify.")
+    with role_col:
+        st.markdown("#### Dataset composition")
+        if not role_counts.empty:
+            role_chart = px.pie(
+                names=role_counts.index,
+                values=role_counts.values,
+                hole=.66,
+                title="Inferred field roles",
+            )
+            role_chart.update_traces(textposition="outside", textinfo="percent+label")
+            role_chart.update_layout(showlegend=False)
+            st.plotly_chart(render_chart(role_chart, height=330), use_container_width=True)
+        else:
+            st.info("Role composition will appear when fields are available.")
+
     st.markdown("### Evidence-backed signals")
-    signals=build_universal_insights(df,roles)
+    st.caption("Each signal includes the observed evidence and a practical next investigation. Confidence describes the rule-based signal, not certainty about its cause.")
+    signals = build_universal_insights(df, roles)
     if signals:
-        for signal in signals:
-            with st.container(border=True):
-                st.markdown(f"**{signal['title']}**")
-                st.write(signal["evidence"])
-                st.caption(f"Suggested investigation: {signal['action']} · Confidence: {signal['confidence']}")
+        for offset in range(0, len(signals), 2):
+            signal_cols = st.columns(2)
+            for col, signal in zip(signal_cols, signals[offset:offset + 2]):
+                with col:
+                    with st.container(border=True):
+                        st.markdown(f"**{signal['title']}**")
+                        st.write(signal["evidence"])
+                        st.caption(f"Suggested investigation: {signal['action']}")
+                        st.caption(f"Signal confidence: {signal['confidence'].title()}")
     else:
         st.info("No high-priority generic signals were detected. This does not mean the dataset is error-free.")
-    dimensions=[item["field"] for item in roles if item["role"]=="dimension"]
-    measures=[item["field"] for item in roles if item["role"]=="measure"]
-    st.markdown("### Segment comparison")
+
+    st.markdown("### Interactive segment comparison")
+    st.caption("Compare group totals, averages and record counts. Use the view selector to change the story shown in the chart.")
     if dimensions and measures:
-        left,right=st.columns(2)
-        dimension=left.selectbox("Compare groups by",dimensions,key="universal_dimension")
-        measure=right.selectbox("Measure",measures,key="universal_measure")
-        segment=build_segment_analysis(df,dimension,measure)
+        control_a, control_b, control_c = st.columns([1.15, 1.15, 1])
+        dimension = control_a.selectbox("Segment by", dimensions, key="universal_dimension")
+        measure = control_b.selectbox("Measure", measures, key="universal_measure")
+        comparison_view = control_c.selectbox(
+            "Compare using",
+            ["Total", "Average", "Records", "Share of total"],
+            key="universal_comparison_view",
+        )
+        top_n = st.slider("Number of segments to display", min_value=3, max_value=30, value=12, step=1, key="universal_top_n")
+        segment = build_segment_analysis(df, dimension, measure, top_n=top_n)
         if segment["available"]:
-            st.caption(f"{segment['valid_records']:,} records included · total {segment['total']:,.2f}")
-            st.dataframe(pd.DataFrame(segment["segments"]),use_container_width=True,hide_index=True)
+            segment_frame = pd.DataFrame(segment["segments"])
+            st.caption(f"{segment['valid_records']:,} valid records included · overall {measure} total: {segment['total']:,.2f}")
+            value_map = {
+                "Total": ("total", "Total"),
+                "Average": ("average", "Average"),
+                "Records": ("records", "Records"),
+                "Share of total": ("share_of_total", "Share of total"),
+            }
+            value_field, value_label = value_map[comparison_view]
+            chart_frame = segment_frame.dropna(subset=[value_field]).copy()
+            if not chart_frame.empty:
+                chart_frame = chart_frame.sort_values(value_field, ascending=True, kind="stable")
+                chart = px.bar(
+                    chart_frame,
+                    x=value_field,
+                    y="segment",
+                    orientation="h",
+                    title=f"{value_label} {measure} by {dimension}" if comparison_view != "Records" else f"Record count by {dimension}",
+                    text=value_field,
+                )
+                if comparison_view == "Share of total":
+                    chart.update_xaxes(tickformat=".0%")
+                    chart.update_traces(texttemplate="%{x:.1%}", hovertemplate="%{y}<br>Share: %{x:.1%}<extra></extra>")
+                else:
+                    chart.update_traces(texttemplate="%{x:,.3g}", hovertemplate="%{y}<br>Value: %{x:,.3g}<extra></extra>")
+                st.plotly_chart(render_chart(chart, height=max(330, min(620, 42 * len(chart_frame) + 110))), use_container_width=True)
+                display_frame = segment_frame.rename(columns={
+                    "segment": "Segment",
+                    "total": f"Total {measure}",
+                    "average": f"Average {measure}",
+                    "records": "Records",
+                    "share_of_total": "Share of total",
+                })
+                display_frame["Share of total"] = display_frame["Share of total"].map(lambda value: f"{value:.1%}" if pd.notna(value) else "Not available")
+                st.dataframe(display_frame, use_container_width=True, hide_index=True)
+            else:
+                st.info("No values are available for the selected comparison.")
             st.caption(segment["warning"])
         else:
             st.info(segment["reason"])
