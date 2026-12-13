@@ -29,6 +29,14 @@ with st.sidebar:
     template_upload=st.file_uploader("Reference Excel template (optional)",type=["xlsx"],help="Upload a separate workbook whose layout and formatting should be preserved.")
     st.caption("Use synthetic or anonymised data. Avoid uploading confidential information to a public deployment.")
 bg,fg,accent,accent2=THEMES[theme]
+def _contrast_text(hex_color):
+    """Choose black or white text using relative luminance for readable contrast."""
+    value = hex_color.lstrip("#")
+    channels = [int(value[i:i+2], 16) / 255 for i in (0, 2, 4)]
+    linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+    luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return "#000000" if (luminance + 0.05) / 0.05 >= 4.5 else "#FFFFFF"
+accent_text = _contrast_text(accent)
 
 def render_chart(fig, height=None):
     """Apply the active workspace theme consistently to Plotly figures."""
@@ -186,6 +194,12 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
   .welcome-card,.stButton>button,.stDownloadButton>button{{transition:none!important}}
   .stApp:after,.orbit{{animation:none!important}}
 }}
+/* Accessible text contrast across the workspace and accent-filled controls. */
+:root{{--app-fg:{fg};--on-accent-text:{accent_text}}}
+.stApp,.stApp p,.stApp li,.stApp label,.stApp small,.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricLabel"],.stApp [data-testid="stCaptionContainer"],.stApp [data-testid="stExpander"] summary,.stApp input,.stApp textarea,.stApp [role="option"],.stApp [role="listbox"]{{color:var(--app-fg)!important}}
+.stApp input::placeholder,.stApp textarea::placeholder{{color:var(--app-fg)!important;opacity:.68}}
+.stButton>button,.stDownloadButton>button{{color:var(--on-accent-text)!important}}
+.hero h1,.hero p,.welcome-heading,.welcome-lede,.welcome-title,.welcome-copy,.dashboard-heading,.dashboard-subtitle,.core-mark{{color:var(--app-fg)}}
 </style>""",unsafe_allow_html=True)
 
 if not uploads and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
