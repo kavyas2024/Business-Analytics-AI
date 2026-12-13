@@ -623,6 +623,37 @@ body div[data-baseweb="popover"] [role="option"][aria-selected="true"] {{
   -webkit-text-fill-color: {accent_text} !important;
 }}
 
+/* Uploaded-file chip: style the selected file row separately from the drop zone. */
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div,
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stMarkdownContainer"] {{
+  background: color-mix(in srgb, {bg} 92%, {accent} 8%) !important;
+  background-color: color-mix(in srgb, {bg} 92%, {accent} 8%) !important;
+  border: 1px solid {accent}88 !important;
+  border-radius: 12px !important;
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] *,
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] span,
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] p {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: 1 !important;
+}}
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button {{
+  background: transparent !important;
+  border: 0 !important;
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  box-shadow: none !important;
+}}
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button svg,
+[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] svg {{
+  color: {fg} !important;
+  fill: {fg} !important;
+}}
+
 </style>""",unsafe_allow_html=True)
 
 # Focus the entry screen on a visual analytics workspace, not a generic landing page.
