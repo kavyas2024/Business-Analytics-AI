@@ -83,7 +83,7 @@ def build_forecast(df, date_col, metric, periods=3):
         gaps=temp["_forecast_date"].sort_values().drop_duplicates().diff().dropna().dt.total_seconds()/86400
         median_gap=float(gaps.median()) if len(gaps) else 1.0
         freq="W-MON" if median_gap >= 5 else "D"
-    series=temp.set_index("_forecast_date")["_forecast_value"].resample(freq).sum().dropna()
+    series=temp.set_index("_forecast_date")["_forecast_value"].resample(freq).sum(min_count=1).dropna()
     if len(series)<8: return {"available":False,"reason":"At least 8 non-empty time periods are needed for a basic holdout-tested forecast. Add more history or choose a broader time frequency."}
     values=series.astype(float).values
     split=max(6,int(len(values)*.8))
