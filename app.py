@@ -71,6 +71,25 @@ div[data-testid="stVerticalBlockBorderWrapper"]{{border-color:{accent}35!importa
 .hero h1{{font-size:clamp(2rem,5vw,4.2rem);line-height:1.05;max-width:850px;margin:.6rem 0}}
 .hero p{{font-size:1.1rem;max-width:680px;opacity:.86}}
 .welcome-card{{height:100%;padding:22px;border:1px solid {accent}55;border-radius:20px;background:linear-gradient(145deg,{accent}18,{bg}CC);box-shadow:0 12px 34px {accent}12}}
+.welcome-shell{{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:clamp(18px,3vw,38px);align-items:center}}
+.welcome-visual{{min-height:300px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid {accent}55;border-radius:26px;background:radial-gradient(circle at 50% 45%,{accent}28,transparent 58%),linear-gradient(145deg,{bg}CC,{accent}12);box-shadow:inset 0 1px 0 #FFFFFF18,0 24px 65px {accent}18}}
+.orbit{{position:absolute;width:220px;height:220px;border:1px solid {accent}66;border-radius:50%;animation:orbit-spin 28s linear infinite}}
+.orbit:before,.orbit:after{{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:{accent2};box-shadow:0 0 22px {accent2};top:20px;left:28px}}
+.orbit:after{{width:7px;height:7px;top:auto;left:auto;right:8px;bottom:48px;background:{accent};box-shadow:0 0 18px {accent}}}
+.orbit.orbit-two{{width:285px;height:285px;border-style:dashed;border-color:{accent2}55;animation-direction:reverse;animation-duration:42s}}
+.orbit.orbit-three{{width:150px;height:150px;border-color:{accent}88}}
+.core-mark{{position:relative;z-index:2;width:112px;height:112px;border-radius:30px;display:grid;place-items:center;font-size:3.3rem;color:{fg};background:linear-gradient(145deg,{accent}55,{accent2}30);border:1px solid {accent}AA;box-shadow:0 0 55px {accent}55,inset 0 1px 0 #FFFFFF55}}
+.welcome-eyebrow{{font-size:.76rem;letter-spacing:.2em;font-weight:800;color:{accent};margin-bottom:14px}}
+.welcome-heading{{font-size:clamp(2.5rem,5.8vw,5.3rem);line-height:.99;letter-spacing:-.055em;font-weight:850;color:{fg};max-width:850px;margin:0 0 20px}}
+.welcome-heading span{{background:linear-gradient(90deg,{accent},{accent2});background-clip:text;-webkit-background-clip:text;color:transparent}}
+.welcome-lede{{font-size:clamp(1rem,1.5vw,1.18rem);line-height:1.7;max-width:650px;color:{fg};opacity:.78}}
+.welcome-pills{{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}}
+.welcome-pill{{padding:8px 12px;border-radius:999px;border:1px solid {accent}55;background:{accent}12;color:{fg};font-size:.78rem;font-weight:650}}
+.welcome-card{{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}}
+.welcome-card:hover{{transform:translateY(-5px);border-color:{accent}AA;box-shadow:0 18px 42px {accent}20}}
+@keyframes orbit-spin{{to{{transform:rotate(360deg)}}}}
+@media(max-width:760px){{.welcome-shell{{grid-template-columns:1fr}}.welcome-visual{{min-height:230px;order:-1}}.orbit.orbit-two{{width:220px;height:220px}}.orbit{{width:170px;height:170px}}.orbit.orbit-three{{width:118px;height:118px}}}}
+@media(prefers-reduced-motion:reduce){{.orbit{{animation:none}}.welcome-card{{transition:none}}}}
 .welcome-kicker{{font-size:.75rem;letter-spacing:.12em;color:{accent};font-weight:750}}
 .welcome-title{{font-size:1.35rem;font-weight:750;color:{fg};margin:.45rem 0}}
 .welcome-copy{{color:{fg};opacity:.78;font-size:.94rem;line-height:1.5}}
@@ -84,7 +103,19 @@ div[data-testid="stTabs"] button[role="tab"]:focus-visible{{outline:2px solid {a
 </style>""",unsafe_allow_html=True)
 
 if not uploads and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
-    st.markdown(f'<section class="hero"><small>✦ BUSINESS ANALYTICS AI · INTELLIGENCE, REIMAGINED</small><h1>See the story behind your data.</h1><p>Turn spreadsheets into clear business facts, interactive visualisations, practical recommendations and presentation-ready stories.</p><div style="margin-top:24px;color:{accent};font-weight:700">UPLOAD · UNDERSTAND · VISUALISE · DECIDE</div></section>',unsafe_allow_html=True)
+    st.markdown(f"""
+    <section class="welcome-shell">
+      <div>
+        <div class="welcome-eyebrow">✦ YOUR DATA. A CLEARER DIRECTION.</div>
+        <h1 class="welcome-heading">Make your data <span>mean more.</span></h1>
+        <p class="welcome-lede">A decision-intelligence workspace that turns spreadsheets into understandable signals, interactive exploration and confident next steps.</p>
+        <div class="welcome-pills"><span class="welcome-pill">✧ Automatic analysis</span><span class="welcome-pill">◈ Interactive dashboards</span><span class="welcome-pill">↗ Decision-ready reports</span></div>
+      </div>
+      <div class="welcome-visual" aria-label="Abstract orbiting analytics symbol">
+        <div class="orbit orbit-two"></div><div class="orbit"></div><div class="orbit orbit-three"></div><div class="core-mark">✦</div>
+      </div>
+    </section>
+    """,unsafe_allow_html=True)
     c1,c2,c3=st.columns(3)
     with c1: st.markdown('<div class="welcome-card"><div class="welcome-kicker">01 · DISCOVER</div><div class="welcome-title">Automatic analysis</div><div class="welcome-copy">Profile your data, calculate key measures and surface patterns without building charts manually.</div></div>',unsafe_allow_html=True)
     with c2: st.markdown('<div class="welcome-card"><div class="welcome-kicker">02 · UNDERSTAND</div><div class="welcome-title">Evidence-led insights</div><div class="welcome-copy">Separate verified facts from statistical flags, explanations and suggested next steps.</div></div>',unsafe_allow_html=True)
@@ -92,7 +123,7 @@ if not uploads and not st.session_state.get("workspace_entered", False) and not 
     st.markdown("<div style='height:12px'></div>",unsafe_allow_html=True)
     left,right=st.columns([1,2])
     with left:
-        if st.button("✦ Launch the live demo",type="primary",use_container_width=True):
+        if st.button("✦ Explore the live demo",type="primary",use_container_width=True):
             st.session_state.workspace_entered=True
             st.session_state.demo=True
             st.rerun()
