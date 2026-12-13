@@ -13,7 +13,7 @@ st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="
 THEMES = {
  "Futuristic Dark": ("#090D1A","#F4F7FF","#8B7CFF","#37D6F5"),
  "Luxury Professional": ("#101113","#F4F1E9","#D7C28A","#9DB4C8"),
- "Modern Minimal": ("#F4F6FA","#172033","#5865D9","#16A6A0")
+ "Modern Minimal": ("#F4F6FA","#172033","#5865D9","#087F78")
 }
 with st.sidebar:
     st.markdown("## ✦ Business Analytics AI")
@@ -47,6 +47,7 @@ def render_chart(fig, height=None):
             "zaxis": {"backgroundcolor": "rgba(0,0,0,0)", "gridcolor": axis_color, "color": fg},
         })
     return fig
+
 st.markdown(f"""<style>
 .stApp{{background:radial-gradient(ellipse at 12% 8%,{accent}30 0%,transparent 34%),radial-gradient(ellipse at 88% 18%,{accent2}25 0%,transparent 32%),linear-gradient(145deg,{bg} 0%,{bg} 55%,{accent}12 100%);background-attachment:fixed;color:{fg}}}
 .stApp:before{{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:linear-gradient({accent}18 1px,transparent 1px),linear-gradient(90deg,{accent}18 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 88%)}}
@@ -63,6 +64,10 @@ st.markdown(f"""<style>
 .welcome-copy{{color:{fg};opacity:.78;font-size:.94rem;line-height:1.5}}
 div[data-testid="stMetric"]{{background:linear-gradient(145deg,{accent}20,{bg}CC);border:1px solid {accent}66;padding:14px;border-radius:15px;box-shadow:0 8px 28px {accent}12}}
 div[data-testid="stTabs"] button{{font-weight:650}}
+div[data-testid="stTabs"] div[role="tablist"]{{gap:.35rem;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:{accent}88 transparent;padding-bottom:.25rem}}
+div[data-testid="stTabs"] button[role="tab"]{{flex:0 0 auto;white-space:nowrap;min-height:2.8rem;padding-left:1rem;padding-right:1rem}}
+div[data-testid="stTabs"] button[role="tab"]:focus-visible{{outline:2px solid {accent2};outline-offset:2px}}
+@media (max-width: 760px){{.block-container{{padding-left:1rem;padding-right:1rem;padding-top:1rem}}div[data-testid="stTabs"] button[role="tab"]{{font-size:.82rem;padding-left:.75rem;padding-right:.75rem}}}}
 .stButton>button{{border-radius:12px;border:1px solid {accent}99;min-height:2.8rem}}
 </style>""",unsafe_allow_html=True)
 
@@ -280,24 +285,24 @@ with forecast:
         forecast_measures=[field for field in report["numeric"] if field != dc] or [field for field in report["numeric"] if field not in report["dates"]]
         if not forecast_measures:
             st.info("Forecasting needs a numeric measure that is different from the selected date field.")
-            st.stop()
-        mc=st.selectbox("Measure to forecast",forecast_measures,key="fc_metric")
-        periods=st.slider("Periods ahead",1,12,3)
-        result=build_forecast(df,dc,mc,periods)
-        if result["available"]:
-            m1,m2,m3=st.columns(3)
-            m1.metric("Holdout MAE",f"{result['mae']:,.2f}")
-            m2.metric("Naive baseline MAE",f"{result['naive_mae']:,.2f}")
-            m3.metric("Baseline comparison","Trend wins" if result["beats_naive"] else "Naive wins")
-            fc=pd.DataFrame(result["future"])
-            st.dataframe(fc,use_container_width=True,hide_index=True)
-            hist=pd.DataFrame({"_date":df[dc].copy(),"_value":df[mc].copy()})
-            hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
-            hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
-            hist=hist.dropna().sort_values("_date")
-            st.plotly_chart(render_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations")),use_container_width=True)
-            st.warning(result["warning"])
-        else: st.info(result["reason"])
+        else:
+            mc=st.selectbox("Measure to forecast",forecast_measures,key="fc_metric")
+            periods=st.slider("Periods ahead",1,12,3)
+            result=build_forecast(df,dc,mc,periods)
+            if result["available"]:
+                m1,m2,m3=st.columns(3)
+                m1.metric("Holdout MAE",f"{result['mae']:,.2f}")
+                m2.metric("Naive baseline MAE",f"{result['naive_mae']:,.2f}")
+                m3.metric("Baseline comparison","Trend wins" if result["beats_naive"] else "Naive wins")
+                fc=pd.DataFrame(result["future"])
+                st.dataframe(fc,use_container_width=True,hide_index=True)
+                hist=pd.DataFrame({"_date":df[dc].copy(),"_value":df[mc].copy()})
+                hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
+                hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
+                hist=hist.dropna().sort_values("_date")
+                st.plotly_chart(render_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations")),use_container_width=True)
+                st.warning(result["warning"])
+            else: st.info(result["reason"])
     else: st.info("Forecasting needs at least one recognised date field and one numeric measure.")
 
 with calculations:
