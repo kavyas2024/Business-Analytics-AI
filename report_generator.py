@@ -1,6 +1,7 @@
 """Create a polished, evidence-led PDF report from the analytics profile."""
 from datetime import datetime
 from io import BytesIO
+import math
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -25,8 +26,16 @@ class MeasureBarChart(Flowable):
         self.width = width
         self.row_height = row_height
         self.accent, self.ink, self.muted = accent, ink, muted
-        values = [(str(name), float(item.get("sum", 0))) for name, item in (stats or {}).items()
-                  if item.get("sum") is not None]
+        values = []
+        for name, item in (stats or {}).items():
+            if not isinstance(item, dict):
+                continue
+            try:
+                value = float(item.get("sum"))
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(value):
+                values.append((str(name), value))
         self.values = sorted(values, key=lambda item: abs(item[1]), reverse=True)[:6]
         self.height = max(38, len(self.values) * row_height + 12)
 
