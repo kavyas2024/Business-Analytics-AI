@@ -22,12 +22,19 @@ THEMES = {
  "Luxury Professional": ("#101113","#F4F1E9","#D7C28A","#9DB4C8"),
  "Modern Minimal": ("#F4F6FA","#172033","#5865D9","#087F78")
 }
-with st.sidebar:
-    st.markdown("## ✦ Business Analytics AI")
-    theme=st.selectbox("Visual identity",list(THEMES))
-    uploads=st.file_uploader("Upload Excel or CSV files",type=["csv","xlsx","xls"],accept_multiple_files=True,help="Select several files together. Each file is validated independently.")
-    template_upload=st.file_uploader("Reference Excel template (optional)",type=["xlsx"],help="Upload a separate workbook whose layout and formatting should be preserved.")
+# Keep all first-use controls in the main page so mobile users see the workspace.
+st.markdown("## ✦ Business Analytics AI")
+control_col, _ = st.columns([1, 2])
+with control_col:
+    theme = st.selectbox("Visual identity", list(THEMES), key="workspace_theme")
+with st.expander("＋ Upload data / reference template", expanded=False):
+    upload_col, template_col = st.columns(2)
+    with upload_col:
+        uploads = st.file_uploader("Upload Excel or CSV files", type=["csv", "xlsx", "xls"], accept_multiple_files=True, help="Select several files together. Each file is validated independently.")
+    with template_col:
+        template_upload = st.file_uploader("Reference Excel template (optional)", type=["xlsx"], help="Upload a separate workbook whose layout and formatting should be preserved.")
     st.caption("Use synthetic or anonymised data. Avoid uploading confidential information to a public deployment.")
+
 bg,fg,accent,accent2=THEMES[theme]
 def _contrast_text(hex_color):
     """Choose black or white text using relative luminance for readable contrast."""
