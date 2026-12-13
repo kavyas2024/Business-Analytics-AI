@@ -869,11 +869,67 @@ with pdf_report:
         pdf_bytes = st.session_state["preview_pdf_report"]
         safe_title = re.sub(r"[^A-Za-z0-9_-]+", "_", st.session_state.get("preview_pdf_report_title", pdf_title).strip()).strip("_-") or "business_analytics_ai_report"
         st.markdown("#### PDF report preview")
-        st.components.v1.html(
-            f'<iframe src="data:application/pdf;base64,{base64.b64encode(pdf_bytes).decode("ascii")}" width="100%" height="720" style="border:1px solid {accent}66;border-radius:12px"></iframe>',
-            height=735,
-            scrolling=False,
-        )
+        st.caption("Live content preview of the report. The downloaded PDF contains the same sections in a formatted document.")
+
+        preview_metrics = [
+            ("Records", int(report.get("rows", 0) or 0)),
+            ("Fields", int(report.get("cols", 0) or 0)),
+            ("Missing cells", int(report.get("missing", 0) or 0)),
+            ("Duplicate rows", int(report.get("duplicates", 0) or 0)),
+        ]
+        metric_cols = st.columns(4)
+        for metric_col, (label, value) in zip(metric_cols, preview_metrics):
+            metric_col.metric(label, f"{value:,}")
+
+        st.markdown(f"### {st.session_state.get('preview_pdf_report_title', pdf_title)}")
+        st.caption(f"Source: {source_name} · Style: {pdf_style}")
+        with st.container(border=True):
+            st.markdown("**Executive readout**")
+            st.write(summary if summary else "No executive summary is available for this dataset.")
+
+        preview_kpis = report.get("kpis") or []
+        if preview_kpis:
+            st.markdown("**Detected business measures**")
+            st.dataframe(pd.DataFrame(preview_kpis).head(10), use_container_width=True, hide_index=True)
+
+        preview_stats = report.get("stats") or {}
+        if preview_stats:
+            st.markdown("**Measure totals at a glance**")
+            stats_rows = []
+            for field, values in preview_stats.items():
+                if isinstance(values, dict):
+                    stats_rows.append({"Measure": field, "Total": values.get("sum"), "Average": values.get("mean")})
+            if stats_rows:
+                st.dataframe(pd.DataFrame(stats_rows).head(10), use_container_width=True, hide_index=True)
+
+        preview_facts = report.get("facts") or []
+        with st.container(border=True):
+            st.markdown("**Verified data facts**")
+            if preview_facts:
+                for fact in preview_facts[:12]:
+                    st.markdown(f"- {fact}")
+            else:
+                st.caption("No additional verified facts were returned.")
+
+        preview_anomalies = report.get("anomalies") or []
+        st.markdown("**Statistical review flags**")
+        if preview_anomalies:
+            st.dataframe(pd.DataFrame(preview_anomalies).head(12), use_container_width=True, hide_index=True)
+        else:
+            st.info("No eligible IQR outlier flags were detected.")
+
+        preview_suggestions = report.get("suggestions") or []
+        st.markdown("**Recommended investigations**")
+        if preview_suggestions:
+            for item in preview_suggestions[:8]:
+                with st.container(border=True):
+                    st.markdown(f"**{item.get('title', 'Investigation')}**")
+                    st.write(item.get("detail", ""))
+                    if item.get("evidence"):
+                        st.caption(f"Evidence: {item.get('evidence')}")
+        else:
+            st.caption("No additional investigation prompts were generated.")
+
         st.download_button(
             "Download PDF report",
             data=pdf_bytes,
@@ -881,6 +937,7 @@ with pdf_report:
             mime="application/pdf",
             key="download_pdf_report",
         )
+
 
 
 with excel_report:
