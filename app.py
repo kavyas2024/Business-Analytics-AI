@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import re
 from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question, infer_field_roles, build_segment_analysis, build_universal_insights
 from deck_generator import create_pitch_deck
 from report_generator import create_pdf_report
@@ -505,10 +506,11 @@ with pdf_report:
     if st.button("Generate PDF report", type="primary", key="generate_pdf_report"):
         try:
             pdf_bytes = create_pdf_report(report, summary, source_name, pdf_title, pdf_style)
+            safe_title = re.sub(r"[^A-Za-z0-9_-]+", "_", pdf_title.strip()).strip("_-") or "business_analytics_ai_report"
             st.download_button(
                 "Download PDF report",
                 data=pdf_bytes,
-                file_name="business_analytics_ai_report.pdf",
+                file_name=f"{safe_title[:80]}.pdf",
                 mime="application/pdf",
                 key="download_pdf_report",
             )
