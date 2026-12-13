@@ -200,6 +200,67 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .stApp input::placeholder,.stApp textarea::placeholder{{color:var(--app-fg)!important;opacity:.68}}
 .stButton>button,.stDownloadButton>button{{color:var(--on-accent-text)!important}}
 .hero h1,.hero p,.welcome-heading,.welcome-lede,.welcome-title,.welcome-copy,.dashboard-heading,.dashboard-subtitle,.core-mark{{color:var(--app-fg)}}
+
+/* Contrast-first overrides: resolve text colour at the component/surface level.
+   Do not rely on Streamlit's default black text inside dark cards and alerts. */
+.stApp { color: ${fg} !important; }
+.stApp [data-testid="stMarkdownContainer"] *,
+.stApp [data-testid="stMarkdownContainer"] *::before,
+.stApp [data-testid="stMarkdownContainer"] *::after,
+.stApp [data-testid="stCaptionContainer"] *,
+.stApp [data-testid="stExpander"] summary,
+.stApp [data-testid="stMetric"] *,
+.stApp [data-testid="stAlert"] *,
+.stApp [data-testid="stNotification"] *,
+.stApp [data-testid="stStatusWidget"] *,
+.stApp [data-testid="stTabs"] button,
+.stApp [data-testid="stRadio"] label,
+.stApp [data-testid="stCheckbox"] label,
+.stApp [data-testid="stToggle"] label,
+.stApp [data-testid="stSlider"] *,
+.stApp [data-testid="stSelectbox"] *,
+.stApp [data-testid="stMultiSelect"] *,
+.stApp [data-testid="stTextInput"] *,
+.stApp [data-testid="stNumberInput"] *,
+.stApp [data-testid="stTextArea"] *,
+.stApp [data-testid="stDateInput"] *,
+.stApp [data-testid="stFileUploader"] *,
+.stApp [data-testid="stDownloadButton"] button,
+.stApp .stButton button {
+    color: var(--app-fg) !important;
+}
+/* Text controls use the active theme foreground, including their selected values. */
+.stApp input,
+.stApp textarea,
+.stApp [role="combobox"],
+.stApp [data-baseweb="select"] *,
+.stApp [data-baseweb="input"] *,
+.stApp [data-baseweb="textarea"] * {
+    color: var(--app-fg) !important;
+    -webkit-text-fill-color: var(--app-fg) !important;
+}
+.stApp input::placeholder,
+.stApp textarea::placeholder {
+    color: var(--app-fg) !important;
+    -webkit-text-fill-color: var(--app-fg) !important;
+    opacity: .66 !important;
+}
+/* Keep status surfaces legible instead of inheriting browser-default dark text. */
+.stApp [data-testid="stAlert"],
+.stApp [data-testid="stNotification"],
+.stApp [data-testid="stExpander"],
+.stApp [data-testid="stVerticalBlockBorderWrapper"] {
+    color: var(--app-fg) !important;
+}
+.stApp [data-testid="stAlert"] [data-testid="stMarkdownContainer"] *,
+.stApp [data-testid="stNotification"] [data-testid="stMarkdownContainer"] * {
+    color: var(--app-fg) !important;
+}
+/* Tables and dataframe headers/cells need their own explicit foreground. */
+.stApp [data-testid="stDataFrame"] *,
+.stApp [data-testid="stTable"] * {
+    color: var(--app-fg) !important;
+}
 </style>""",unsafe_allow_html=True)
 
 if not uploads and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
