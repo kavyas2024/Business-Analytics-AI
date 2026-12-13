@@ -782,24 +782,27 @@ with pdf_report:
     pdf_style = st.selectbox("PDF report style", ["Corporate", "Futuristic", "Executive"], key="pdf_report_style")
     if st.button("Generate PDF report", type="primary", key="generate_pdf_report"):
         try:
-            pdf_bytes = create_pdf_report(report, summary, source_name, pdf_title, pdf_style)
-            safe_title = re.sub(r"[^A-Za-z0-9_-]+", "_", pdf_title.strip()).strip("_-") or "business_analytics_ai_report"
-            st.markdown("#### PDF report preview")
-            st.components.v1.html(
-                f'<iframe src="data:application/pdf;base64,{base64.b64encode(pdf_bytes).decode("ascii")}" width="100%" height="720" style="border:1px solid {accent}66;border-radius:12px"></iframe>',
-                height=735,
-                scrolling=False,
-            )
-            st.download_button(
-                "Download PDF report",
-                data=pdf_bytes,
-                file_name=f"{safe_title[:80]}.pdf",
-                mime="application/pdf",
-                key="download_pdf_report",
-            )
-            st.success("PDF report generated. Review field definitions and business context before sharing.")
+            st.session_state["preview_pdf_report"] = create_pdf_report(report, summary, source_name, pdf_title, pdf_style)
+            st.session_state["preview_pdf_report_title"] = pdf_title
+            st.success("PDF report generated. Preview it below before downloading.")
         except Exception as exc:
             st.error(f"Unable to generate the PDF report: {exc}")
+    if st.session_state.get("preview_pdf_report"):
+        pdf_bytes = st.session_state["preview_pdf_report"]
+        safe_title = re.sub(r"[^A-Za-z0-9_-]+", "_", st.session_state.get("preview_pdf_report_title", pdf_title).strip()).strip("_-") or "business_analytics_ai_report"
+        st.markdown("#### PDF report preview")
+        st.components.v1.html(
+            f'<iframe src="data:application/pdf;base64,{base64.b64encode(pdf_bytes).decode("ascii")}" width="100%" height="720" style="border:1px solid {accent}66;border-radius:12px"></iframe>',
+            height=735,
+            scrolling=False,
+        )
+        st.download_button(
+            "Download PDF report",
+            data=pdf_bytes,
+            file_name=f"{safe_title[:80]}.pdf",
+            mime="application/pdf",
+            key="download_pdf_report",
+        )
 
 
 with excel_report:
@@ -844,18 +847,24 @@ with excel_report:
         st.info("A customizable dashboard needs at least one categorical or dimension field.")
     if st.button("Generate Excel analytics report", type="primary", key="generate_excel_report"):
         try:
-            excel_bytes = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data, dashboard_config)
-            safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", excel_title.strip()).strip("_-") or "business_analytics_ai_report"
-            st.markdown("#### Excel workbook preview")
-            preview_book=load_workbook(BytesIO(excel_bytes),read_only=True,data_only=True)
-            preview_sheet=st.selectbox("Preview worksheet",preview_book.sheetnames,key="excel_preview_sheet")
-            preview_ws=preview_book[preview_sheet]
-            preview_rows=list(preview_ws.iter_rows(min_row=1,max_row=min(preview_ws.max_row,21),values_only=True))
+            st.session_state["preview_excel_report"] = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data, dashboard_config)
+            st.session_state["preview_excel_report_title"] = excel_title
+            st.success("Excel analytics workbook generated. Review the worksheet preview below before downloading.")
+        except Exception as exc:
+            st.error(f"Unable to generate the Excel report: {exc}")
+    if st.session_state.get("preview_excel_report"):
+        excel_bytes = st.session_state["preview_excel_report"]
+        safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", st.session_state.get("preview_excel_report_title", excel_title).strip()).strip("_-") or "business_analytics_ai_report"
+        try:
+            preview_book = load_workbook(BytesIO(excel_bytes), read_only=True, data_only=True)
+            preview_sheet = st.selectbox("Preview worksheet", preview_book.sheetnames, key="excel_preview_sheet")
+            preview_ws = preview_book[preview_sheet]
+            preview_rows = list(preview_ws.iter_rows(min_row=1, max_row=min(preview_ws.max_row, 21), values_only=True))
             if preview_rows:
-                preview_headers=[str(value) if value is not None else f"Column {i+1}" for i,value in enumerate(preview_rows[0])]
-                preview_data=[list(row) for row in preview_rows[1:]]
-                preview_frame=pd.DataFrame(preview_data,columns=preview_headers)
-                st.dataframe(preview_frame,use_container_width=True,hide_index=True)
+                preview_headers = [str(value) if value is not None else f"Column {i+1}" for i, value in enumerate(preview_rows[0])]
+                preview_data = [list(row) for row in preview_rows[1:]]
+                preview_frame = pd.DataFrame(preview_data, columns=preview_headers)
+                st.dataframe(preview_frame, use_container_width=True, hide_index=True)
                 st.caption(f"Showing up to 20 data rows from '{preview_sheet}'. Download the workbook to inspect full data, formulas and editable charts.")
             else:
                 st.info("This worksheet is empty.")
@@ -867,7 +876,6 @@ with excel_report:
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 key="download_excel_report",
             )
-            st.success("Excel analytics workbook generated with your selected dashboard configuration. Review field definitions and business context before sharing.")
         except Exception as exc:
-            st.error(f"Unable to generate the Excel report: {exc}")
+            st.error(f"Unable to display the Excel workbook preview: {exc}")
 
