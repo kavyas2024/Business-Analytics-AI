@@ -35,6 +35,24 @@ class ExcelReportTests(unittest.TestCase):
         self.assertEqual(len(wb["Executive Summary"]._charts), 1)
         self.assertEqual(wb["Raw Data"]["C3"].value, "'=1+1")
 
+    def test_custom_dashboard_chart_is_generated(self):
+        config = {"dimension": "Region", "measure": "Revenue", "aggregation": "Sum", "chart_type": "Bar"}
+        wb = self.workbook(create_excel_report(self.report, "Summary", "sample.csv", self.frame,
+                                               dashboard_config=config))
+        self.assertIn("Interactive Dashboard", wb.sheetnames)
+        dashboard = wb["Interactive Dashboard"]
+        self.assertEqual(dashboard["A8"].value, "Region")
+        self.assertEqual(dashboard["B9"].value, 150.0)
+        self.assertEqual(len(dashboard._charts), 1)
+
+    def test_dashboard_record_count(self):
+        config = {"dimension": "Region", "measure": None, "aggregation": "Count", "chart_type": "Pie"}
+        wb = self.workbook(create_excel_report(self.report, "Summary", "sample.csv", self.frame,
+                                               dashboard_config=config))
+        self.assertIn("Interactive Dashboard", wb.sheetnames)
+        self.assertEqual(wb["Interactive Dashboard"]["B9"].value, 2.0)
+        self.assertEqual(len(wb["Interactive Dashboard"]._charts), 1)
+
     def test_raw_data_can_be_omitted(self):
         wb = self.workbook(create_excel_report(
             self.report, "Summary", "sample.csv", self.frame, include_raw_data=False
