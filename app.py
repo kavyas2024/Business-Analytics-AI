@@ -53,7 +53,16 @@ def render_chart(fig, height=None):
 
 st.markdown(f"""<style>
 .stApp{{background:radial-gradient(ellipse at 12% 8%,{accent}30 0%,transparent 34%),radial-gradient(ellipse at 88% 18%,{accent2}25 0%,transparent 32%),linear-gradient(145deg,{bg} 0%,{bg} 55%,{accent}12 100%);background-attachment:fixed;color:{fg}}}
-.stApp:before{{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:linear-gradient({accent}18 1px,transparent 1px),linear-gradient(90deg,{accent}18 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 88%)}}
+.stApp:before{{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.20;background-image:linear-gradient({accent}18 1px,transparent 1px),linear-gradient(90deg,{accent}18 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(to bottom,black,transparent 82%)}}
+.stApp:after{{content:"";position:fixed;width:42vw;height:42vw;max-width:620px;max-height:620px;right:-14vw;top:28vh;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,{accent}18 0%,{accent}08 36%,transparent 70%);filter:blur(22px);animation:ambient-drift 22s ease-in-out infinite alternate}}
+@keyframes ambient-drift{{from{{transform:translate3d(0,-3%,0) scale(.94)}}to{{transform:translate3d(-9%,8%,0) scale(1.08)}}}}
+[data-testid="stSidebar"]{{background:linear-gradient(180deg,{bg}F2 0%,{bg}E8 100%);border-right:1px solid {accent}35}}
+[data-testid="stHeader"]{{background:transparent}}
+div[data-testid="stVerticalBlockBorderWrapper"]{{border-color:{accent}35!important;background:linear-gradient(145deg,{accent}0A,{bg}88)}}
+.stTextInput input,.stNumberInput input,.stSelectbox div[data-baseweb="select"]>div,.stMultiSelect div[data-baseweb="select"]>div{{border-color:{accent}55!important;border-radius:12px!important}}
+.stButton>button,.stDownloadButton>button{{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}}
+.stButton>button:hover,.stDownloadButton>button:hover{{transform:translateY(-2px);box-shadow:0 10px 28px {accent}22;border-color:{accent}}}
+@media (prefers-reduced-motion: reduce){{.stApp:after{{animation:none}}.stButton>button,.stDownloadButton>button{{transition:none}}}}
 .block-container{{position:relative;z-index:1;padding-top:2rem;max-width:1440px}}
 .hero{{position:relative;overflow:hidden;padding:clamp(28px,5vw,64px);border:1px solid {accent}88;border-radius:28px;background:linear-gradient(115deg,{bg}F2 0%,{accent}26 52%,{accent2}22 100%);box-shadow:0 22px 70px {accent}20;margin-bottom:22px}}
 .hero:after{{content:"✦";position:absolute;right:7%;top:8%;font-size:clamp(100px,18vw,230px);line-height:1;color:{accent};opacity:.16;transform:rotate(14deg);text-shadow:0 0 50px {accent}}}
@@ -137,7 +146,7 @@ else:
 
 if df.empty:
     st.error("This dataset contains no rows."); st.stop()
-apply_adaptive_atmosphere(df)
+apply_adaptive_atmosphere(df, theme)
 report=analyse_dataset(df,source_name); summary=make_summary(report)
 st.caption(f"Source: {source_name} · {len(df):,} rows · {len(df.columns):,} columns")
 
