@@ -24,6 +24,7 @@ A Streamlit decision-intelligence prototype that turns uploaded CSV/Excel data i
 - **Evidence-backed data signals** for missingness and concentration, without assuming a particular industry
 - Interactive 2D exploration and conditional true 3D scatter
 - Editable PowerPoint decision presentation
+- One-click PDF analytics report with executive summary, KPI table, verified facts, statistical flags, investigation prompts, and methodology notes
 - Regression tests for upload/mapping, analytics, deterministic calculations, and Universal Analytics with GitHub Actions CI
 
 ## Run locally
