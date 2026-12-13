@@ -572,6 +572,57 @@ body [data-baseweb="popover"] [role="combobox"] {{
   -webkit-text-fill-color: {fg} !important;
 }}
 body [data-baseweb="popover"] svg {{ fill: {fg} !important; color: {fg} !important; }}
+/* Final high-specificity fix for selected dataset dropdowns in the main workspace and sidebar. */
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"],
+.stApp div[data-testid="stMultiSelect"] div[data-baseweb="select"],
+[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  color: {fg} !important;
+  border-color: {accent} !important;
+}}
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+.stApp div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
+[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  color: {fg} !important;
+  border-color: {accent} !important;
+}}
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] input,
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] [role="combobox"],
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] svg,
+[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] [role="combobox"] {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  fill: {fg} !important;
+  opacity: 1 !important;
+}}
+/* Dropdown popup is mounted outside the main app tree; keep options readable too. */
+body div[data-baseweb="popover"] div[role="listbox"],
+body div[data-baseweb="popover"] ul,
+body div[data-baseweb="menu"] {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  border: 1px solid {accent} !important;
+}}
+body div[data-baseweb="popover"] [role="option"],
+body div[data-baseweb="popover"] [role="option"] span,
+body div[data-baseweb="menu"] *,
+body div[data-baseweb="popover"] [role="listbox"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: 1 !important;
+}}
+body div[data-baseweb="popover"] [role="option"]:hover,
+body div[data-baseweb="popover"] [role="option"][aria-selected="true"] {{
+  background: {accent} !important;
+  color: {accent_text} !important;
+  -webkit-text-fill-color: {accent_text} !important;
+}}
+
 </style>""",unsafe_allow_html=True)
 
 # Focus the entry screen on a visual analytics workspace, not a generic landing page.
