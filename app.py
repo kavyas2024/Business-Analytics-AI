@@ -1,8 +1,11 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import re
 from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question, infer_field_roles, build_segment_analysis, build_universal_insights
 from deck_generator import create_pitch_deck
+from report_generator import create_pdf_report
+from excel_report_generator import create_excel_report
 from adaptive_atmosphere import apply_adaptive_atmosphere
 from bulk_upload import profile_uploads, combine_compatible
 from template_mapper import suggest_mapping, template_headers, fill_template
@@ -181,7 +184,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck"])
+overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report,excel_report=st.tabs(["Executive overview","Universal analytics","Explore data","Insights & actions","Forecast lab","AI calculations","Spreadsheet copilot","Ask your data","3D lab","Pitch deck","PDF report","Excel report"])
 
 with overview:
     st.subheader("Business snapshot")
@@ -500,3 +503,80 @@ with deck:
         data=create_pitch_deck(report,summary,df,title,style)
         st.download_button("Download editable PowerPoint",data=data,file_name="business_analytics_ai_insights.pptx",mime="application/vnd.openxmlformats-officedocument.presentationml.presentation")
         st.success("Presentation generated. Validate assumptions and business context before presenting.")
+
+with pdf_report:
+    st.subheader("Generate a decision-ready PDF report")
+    st.write("Create a shareable report from the selected dataset, including its executive readout, detected measures, verified facts, statistical review flags, and recommended investigations.")
+    pdf_title = st.text_input("Report title", "Business Performance & Insights", key="pdf_report_title")
+    pdf_style = st.selectbox("PDF report style", ["Corporate", "Futuristic", "Executive"], key="pdf_report_style")
+    if st.button("Generate PDF report", type="primary", key="generate_pdf_report"):
+        try:
+            pdf_bytes = create_pdf_report(report, summary, source_name, pdf_title, pdf_style)
+            safe_title = re.sub(r"[^A-Za-z0-9_-]+", "_", pdf_title.strip()).strip("_-") or "business_analytics_ai_report"
+            st.download_button(
+                "Download PDF report",
+                data=pdf_bytes,
+                file_name=f"{safe_title[:80]}.pdf",
+                mime="application/pdf",
+                key="download_pdf_report",
+            )
+            st.success("PDF report generated. Review field definitions and business context before sharing.")
+        except Exception as exc:
+            st.error(f"Unable to generate the PDF report: {exc}")
+
+
+with excel_report:
+    st.subheader("Build a customizable Excel analytics dashboard")
+    st.write("Choose a business dimension, measure, aggregation and chart style. The exported Excel chart remains editable in Excel.")
+    excel_title = st.text_input("Excel report title", "Business Performance & Insights", key="excel_report_title")
+    excel_style = st.selectbox("Excel workbook style", ["Corporate", "Futuristic", "Executive"], key="excel_report_style")
+    include_raw_data = st.checkbox("Include the original selected dataset as a Raw Data worksheet", value=True, key="excel_include_raw_data")
+    dashboard_config = None
+    if report["categories"]:
+        st.markdown("#### Dashboard chart builder")
+        d1, d2, d3, d4 = st.columns(4)
+        dashboard_dimension = d1.selectbox("Group by", report["categories"], key="excel_dashboard_dimension")
+        dashboard_measure_options = ["Record count"] + list(report["numeric"])
+        dashboard_measure = d2.selectbox("Measure", dashboard_measure_options, key="excel_dashboard_measure")
+        dashboard_aggregation = d3.selectbox("Aggregation", ["Sum", "Average", "Count"], key="excel_dashboard_aggregation")
+        dashboard_chart_type = d4.selectbox("Chart style", ["Bar", "Line", "Pie"], key="excel_dashboard_chart")
+        if dashboard_measure == "Record count":
+            dashboard_aggregation = "Count"
+            preview = df.groupby(dashboard_dimension, dropna=False).size().rename("Records").reset_index()
+            preview_measure = "Records"
+        else:
+            preview = df[[dashboard_dimension, dashboard_measure]].copy()
+            preview[dashboard_measure] = pd.to_numeric(preview[dashboard_measure], errors="coerce")
+            grouped = preview.groupby(dashboard_dimension, dropna=False)[dashboard_measure].agg({"Sum": "sum", "Average": "mean", "Count": "count"}[dashboard_aggregation]).reset_index()
+            preview = grouped
+            preview_measure = dashboard_measure
+        preview = preview.replace([float("inf"), float("-inf")], pd.NA).dropna().sort_values(preview_measure, ascending=False).head(20)
+        if not preview.empty:
+            chart_title = f"{dashboard_aggregation} by {dashboard_dimension}"
+            if dashboard_chart_type == "Line":
+                preview_chart = px.line(preview, x=dashboard_dimension, y=preview_measure, markers=True, title=chart_title)
+            elif dashboard_chart_type == "Pie":
+                preview_chart = px.pie(preview, names=dashboard_dimension, values=preview_measure, title=chart_title)
+            else:
+                preview_chart = px.bar(preview, x=dashboard_dimension, y=preview_measure, title=chart_title)
+            st.plotly_chart(render_chart(preview_chart), use_container_width=True)
+            dashboard_config = {"dimension": dashboard_dimension, "measure": None if dashboard_measure == "Record count" else dashboard_measure, "aggregation": dashboard_aggregation, "chart_type": dashboard_chart_type}
+        else:
+            st.info("No valid values are available for this dashboard selection.")
+    else:
+        st.info("A customizable dashboard needs at least one categorical or dimension field.")
+    if st.button("Generate Excel analytics report", type="primary", key="generate_excel_report"):
+        try:
+            excel_bytes = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data, dashboard_config)
+            safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", excel_title.strip()).strip("_-") or "business_analytics_ai_report"
+            st.download_button(
+                "Download Excel analytics report",
+                data=excel_bytes,
+                file_name=f"{safe_excel_title[:80]}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="download_excel_report",
+            )
+            st.success("Excel analytics workbook generated with your selected dashboard configuration. Review field definitions and business context before sharing.")
+        except Exception as exc:
+            st.error(f"Unable to generate the Excel report: {exc}")
+
