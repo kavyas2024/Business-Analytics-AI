@@ -273,6 +273,44 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .workspace-eyebrow {{ color: {accent} !important; font-size: .72rem; font-weight: 800; letter-spacing: .16em; margin-bottom: 8px; }}
 .workspace-header h1 {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1.12; margin: 0 0 8px; }}
 .workspace-header p {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; opacity: .82; margin: 0; }}
+/* Theme-aware sidebar controls: readable in both light and dark identities. */
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section,
+[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] {{
+  background: color-mix(in srgb, {bg} 90%, {accent} 10%) !important;
+  border: 1px solid {accent}66 !important;
+  border-radius: 14px !important;
+}}
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section *,
+[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] *,
+[data-testid="stSidebar"] [data-testid="stFileUploader"] small,
+[data-testid="stSidebar"] [data-testid="stFileUploader"] span,
+[data-testid="stSidebar"] [data-testid="stFileUploader"] p {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stFileUploader"] button {{
+  background: {accent} !important;
+  border: 1px solid {accent} !important;
+  color: {accent_text} !important;
+  -webkit-text-fill-color: {accent_text} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stFileUploader"] button * {{
+  color: {accent_text} !important;
+  -webkit-text-fill-color: {accent_text} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stSidebar"] [data-baseweb="popover"],
+[data-testid="stSidebar"] [data-baseweb="menu"] {{
+  background: color-mix(in srgb, {bg} 94%, {accent} 6%) !important;
+  border-color: {accent}66 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSelectbox"] *,
+[data-testid="stSidebar"] [data-baseweb="popover"] *,
+[data-testid="stSidebar"] [data-baseweb="menu"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSelectbox"] svg {{ fill: {fg} !important; }}
 </style>""",unsafe_allow_html=True)
 
 # Keep the first screen focused on the analytics workspace, not a separate landing page.
