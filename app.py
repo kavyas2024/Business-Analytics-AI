@@ -118,6 +118,32 @@ div[data-testid="stTabs"] button[role="tab"]{{flex:0 0 auto;white-space:nowrap;m
 div[data-testid="stTabs"] button[role="tab"]:focus-visible{{outline:2px solid {accent2};outline-offset:2px}}
 @media (max-width: 760px){{.block-container{{padding-left:1rem;padding-right:1rem;padding-top:1rem}}div[data-testid="stTabs"] button[role="tab"]{{font-size:.82rem;padding-left:.75rem;padding-right:.75rem}}}}
 .stButton>button{{border-radius:12px;border:1px solid {accent}99;min-height:2.8rem}}
+/* Shared typography and interaction language across every workspace section. */
+html,body,[class*="css"],.stApp{{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}}
+.stApp{{line-height:1.55}}
+h1,h2,h3,h4,h5,h6{{letter-spacing:-.025em;line-height:1.2}}
+p,li,label,small{{line-height:1.55}}
+.stMarkdown p{{max-width:90ch}}
+.stCaption,[data-testid="stCaptionContainer"]{{line-height:1.45;opacity:.82}}
+.stButton>button,.stDownloadButton>button{{font:inherit;font-weight:650;letter-spacing:.005em;border-radius:12px;min-height:2.85rem;padding:.55rem 1rem}}
+.stTextInput input,.stNumberInput input,.stTextArea textarea{{font:inherit;line-height:1.45}}
+.stSelectbox div[data-baseweb="select"]>div,.stMultiSelect div[data-baseweb="select"]>div{{min-height:2.8rem}}
+[data-testid="stExpander"]{{border:1px solid {accent}38;border-radius:14px;overflow:hidden}}
+[data-testid="stExpander"] summary{{font-weight:650;line-height:1.4}}
+[data-testid="stDataFrame"]{{border:1px solid {accent}30;border-radius:12px;overflow:hidden}}
+[data-testid="stPlotlyChart"]{{border-radius:14px}}
+a{{text-decoration-thickness:1px;text-underline-offset:3px}}
+:where(button,a,input,textarea,[role="tab"],[role="button"],[tabindex]):focus-visible{{outline:2px solid {accent2}!important;outline-offset:3px!important;box-shadow:0 0 0 4px {accent}22!important}}
+.stButton>button:disabled,.stDownloadButton>button:disabled{{opacity:.55;cursor:not-allowed}}
+@media (max-width:640px){{
+  h1,h2,h3{{letter-spacing:-.02em}}
+  .stMarkdown p{{max-width:100%}}
+  [data-testid="stExpander"] summary{{padding-top:.55rem;padding-bottom:.55rem}}
+}}
+@media (forced-colors:active){{
+  .hero,.welcome-card,.dashboard-panel{{border:1px solid CanvasText}}
+  :where(button,a,input,textarea,[role="tab"]):focus-visible{{outline:2px solid Highlight!important}}
+}}
 /* Responsive workspace refinements: keep desktop composition intact while making dense
    analytics controls and visualisations usable on tablets and small screens. */
 @media (max-width: 900px){{
