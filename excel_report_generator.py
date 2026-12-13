@@ -286,7 +286,7 @@ def create_excel_report(report, summary, source_name, dataframe, title="Business
                 dashboard.sheet_view.showGridLines = False
                 dashboard.merge_cells("A1:F1")
                 dashboard["A1"] = "Interactive Analytics Dashboard"
-                dashboard["A1"].font = Font(name="Aptos Display", size=20, bold=True, color="FFFFFF")
+                dashboard["A1"].font = Font(name="Aptos Display", size=20, bold=True, color=_contrast_font(palette["navy"]))
                 dashboard["A1"].fill = PatternFill("solid", fgColor=palette["navy"])
                 dashboard["A3"] = "Dimension"
                 dashboard["B3"] = _safe_text(dimension)
