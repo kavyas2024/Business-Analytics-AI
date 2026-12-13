@@ -225,9 +225,8 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .stApp [data-testid="stTextArea"] *,
 .stApp [data-testid="stDateInput"] *,
 .stApp [data-testid="stFileUploader"] *,
-.stApp [data-testid="stDownloadButton"] button,
-.stApp .stButton button {
-    color: var(--app-fg) !important;
+.stApp [data-testid="stDownloadButton"] button {
+    color: var(--on-accent-text) !important;
 }
 /* Text controls use the active theme foreground, including their selected values. */
 .stApp input,
@@ -251,6 +250,10 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .stApp [data-testid="stExpander"],
 .stApp [data-testid="stVerticalBlockBorderWrapper"] {
     color: var(--app-fg) !important;
+}
+.stApp [data-testid="stAlert"],
+.stApp [data-testid="stNotification"] {
+    background-color: color-mix(in srgb, ${bg} 88%, ${accent} 12%) !important;
 }
 .stApp [data-testid="stAlert"] [data-testid="stMarkdownContainer"] *,
 .stApp [data-testid="stNotification"] [data-testid="stMarkdownContainer"] * {
