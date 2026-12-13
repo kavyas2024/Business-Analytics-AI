@@ -8,13 +8,54 @@ from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
+from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether, Flowable
 
 PALETTES = {
     "Corporate": {"ink": "#17243A", "accent": "#5367C5", "muted": "#64748B", "paper": "#F4F6FB"},
     "Futuristic": {"ink": "#F4F7FF", "accent": "#8B7CFF", "muted": "#A8B3CC", "paper": "#11182A"},
     "Executive": {"ink": "#242321", "accent": "#B79B5B", "muted": "#77736B", "paper": "#F7F4EC"},
 }
+
+
+
+class MeasureBarChart(Flowable):
+    """Compact vector chart for the largest absolute measure totals."""
+    def __init__(self, stats, accent, ink, muted, width=470, row_height=23):
+        super().__init__()
+        self.width = width
+        self.row_height = row_height
+        self.accent, self.ink, self.muted = accent, ink, muted
+        values = [(str(name), float(item.get("sum", 0))) for name, item in (stats or {}).items()
+                  if item.get("sum") is not None]
+        self.values = sorted(values, key=lambda item: abs(item[1]), reverse=True)[:6]
+        self.height = max(38, len(self.values) * row_height + 12)
+
+    def draw(self):
+        if not self.values:
+            return
+        canvas = self.canv
+        label_width, value_width = 118, 76
+        plot_left = label_width
+        plot_width = self.width - label_width - value_width - 8
+        baseline = plot_left + plot_width / 2
+        max_abs = max(abs(value) for _, value in self.values) or 1
+        canvas.setStrokeColor(colors.HexColor("#CBD5E1"))
+        canvas.setLineWidth(0.6)
+        canvas.line(baseline, 4, baseline, self.height - 5)
+        for index, (name, value) in enumerate(self.values):
+            y = self.height - (index + 1) * self.row_height + 5
+            canvas.setFont("Helvetica", 7.5)
+            canvas.setFillColor(self.ink)
+            label = name if len(name) <= 20 else name[:18] + "…"
+            canvas.drawString(0, y + 3, label)
+            bar_width = abs(value) / max_abs * (plot_width / 2 - 3)
+            canvas.setFillColor(self.accent)
+            x = baseline if value >= 0 else baseline - bar_width
+            canvas.roundRect(x, y, max(1, bar_width), 10, 2, stroke=0, fill=1)
+            canvas.setFillColor(self.muted)
+            canvas.setFont("Helvetica", 7)
+            formatted = f"{value:,.2f}"
+            canvas.drawRightString(self.width, y + 2, formatted)
 
 
 def _safe(value):
@@ -104,6 +145,13 @@ def create_pdf_report(report, summary, source_name, title="Business Analytics Re
             ("BOTTOMPADDING", (0,0), (-1,-1), 6),
         ]))
         story.append(table)
+
+    stats = report.get("stats") or {}
+    if stats:
+        heading("Measure totals at a glance")
+        story.append(Paragraph("Largest absolute totals across detected numeric fields. Bars are scaled relative to the largest displayed absolute total.", styles["SmallCustom"]))
+        story.append(MeasureBarChart(stats, accent, ink, muted))
+        story.append(Spacer(1, 4))
 
     heading("Verified data facts")
     facts = report.get("facts") or []
