@@ -72,7 +72,7 @@ if not uploads and not st.session_state.get("workspace_entered", False) and not 
     c1,c2,c3=st.columns(3)
     with c1: st.markdown('<div class="welcome-card"><div class="welcome-kicker">01 · DISCOVER</div><div class="welcome-title">Automatic analysis</div><div class="welcome-copy">Profile your data, calculate key measures and surface patterns without building charts manually.</div></div>',unsafe_allow_html=True)
     with c2: st.markdown('<div class="welcome-card"><div class="welcome-kicker">02 · UNDERSTAND</div><div class="welcome-title">Evidence-led insights</div><div class="welcome-copy">Separate verified facts from statistical flags, explanations and suggested next steps.</div></div>',unsafe_allow_html=True)
-    with c3: st.markdown('<div class="welcome-card"><div class="welcome-kicker">03 · PRESENT</div><div class="welcome-title">Decision-ready stories</div><div class="welcome-copy">Explore interactive dashboards and generate an editable PowerPoint pitch deck.</div></div>',unsafe_allow_html=True)
+    with c3: st.markdown('<div class="welcome-card"><div class="welcome-kicker">03 · PRESENT</div><div class="welcome-title">Decision-ready stories</div><div class="welcome-copy">Explore interactive dashboards and generate editable PowerPoint decks or shareable PDF analytics reports.</div></div>',unsafe_allow_html=True)
     st.markdown("<div style='height:12px'></div>",unsafe_allow_html=True)
     left,right=st.columns([1,2])
     with left:
