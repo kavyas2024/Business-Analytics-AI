@@ -547,7 +547,14 @@ with excel_report:
             preview_measure = dashboard_measure
         preview = preview.replace([float("inf"), float("-inf")], pd.NA).dropna().sort_values(preview_measure, ascending=False).head(20)
         if not preview.empty:
-            st.plotly_chart(render_chart(px.bar(preview, x=dashboard_dimension, y=preview_measure, title=f"{dashboard_aggregation} by {dashboard_dimension}")), use_container_width=True)
+            chart_title = f"{dashboard_aggregation} by {dashboard_dimension}"
+            if dashboard_chart_type == "Line":
+                preview_chart = px.line(preview, x=dashboard_dimension, y=preview_measure, markers=True, title=chart_title)
+            elif dashboard_chart_type == "Pie":
+                preview_chart = px.pie(preview, names=dashboard_dimension, values=preview_measure, title=chart_title)
+            else:
+                preview_chart = px.bar(preview, x=dashboard_dimension, y=preview_measure, title=chart_title)
+            st.plotly_chart(render_chart(preview_chart), use_container_width=True)
             dashboard_config = {"dimension": dashboard_dimension, "measure": None if dashboard_measure == "Record count" else dashboard_measure, "aggregation": dashboard_aggregation, "chart_type": dashboard_chart_type}
         else:
             st.info("No valid values are available for this dashboard selection.")
