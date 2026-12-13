@@ -75,6 +75,12 @@ def create_pdf_report(report, summary, source_name, title="Business Analytics Re
     """Return a PDF containing executive context, descriptive evidence and review prompts."""
     palette = PALETTES.get(style, PALETTES["Corporate"])
     ink, accent, muted, paper = (colors.HexColor(palette[key]) for key in ("ink", "accent", "muted", "paper"))
+    def contrast_text(color):
+        rgb = [channel / 255 for channel in color.rgb()]
+        linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+        luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        return colors.black if (luminance + 0.05) / 0.05 >= 4.5 else colors.white
+    accent_text = contrast_text(accent)
     buffer = BytesIO()
 
     class ReportDocTemplate(BaseDocTemplate):
@@ -146,7 +152,7 @@ def create_pdf_report(report, summary, source_name, title="Business Analytics Re
                          f"{item.get('total', 0):,.2f}", f"{item.get('average', 0):,.2f}"])
         table = Table(rows, colWidths=[60*mm, 35*mm, 38*mm, 38*mm], repeatRows=1)
         table.setStyle(TableStyle([
-            ("BACKGROUND", (0,0), (-1,0), accent), ("TEXTCOLOR", (0,0), (-1,0), colors.white),
+            ("BACKGROUND", (0,0), (-1,0), accent), ("TEXTCOLOR", (0,0), (-1,0), accent_text),
             ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("FONTNAME", (0,1), (-1,-1), "Helvetica"),
             ("FONTSIZE", (0,0), (-1,-1), 8), ("GRID", (0,0), (-1,-1), 0.35, colors.HexColor("#D9DEE8")),
             ("ROWBACKGROUNDS", (0,1), (-1,-1), [paper, paper]), ("TEXTCOLOR", (0,1), (-1,-1), ink), ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
