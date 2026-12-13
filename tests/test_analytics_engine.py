@@ -30,6 +30,23 @@ class AnalyticsEngineTests(unittest.TestCase):
         self.assertTrue(r["available"])
         self.assertIn("mae",r)
         self.assertEqual(len(r["future"]),3)
+
+    def test_forecast_aggregates_irregular_dates_monthly(self):
+        data = pd.DataFrame({
+            "Order Date": pd.to_datetime([
+                "2026-01-05","2026-01-18","2026-02-03","2026-02-22",
+                "2026-03-04","2026-03-19","2026-04-02","2026-04-21",
+                "2026-05-06","2026-05-23","2026-06-09","2026-06-25",
+                "2026-07-08","2026-07-21","2026-08-11","2026-08-27",
+                "2026-09-03","2026-09-19","2026-10-07","2026-10-23"
+            ]),
+            "Revenue": list(range(100, 300, 10))
+        })
+        result = build_forecast(data, "Order Date", "Revenue", 3)
+        self.assertTrue(result["available"], result.get("reason"))
+        self.assertEqual(result["frequency"], "MS")
+        self.assertEqual(result["history_periods"], 10)
+        self.assertEqual(len(result["future"]), 3)
     def test_short_forecast_is_withheld(self):
         r=build_forecast(self.df.head(5),"Order Date","Revenue",2)
         self.assertFalse(r["available"])

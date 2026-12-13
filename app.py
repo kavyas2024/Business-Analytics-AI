@@ -2,6 +2,10 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import re
+import base64
+from io import BytesIO
+from pptx import Presentation
+from openpyxl import load_workbook
 from analytics_engine import analyse_dataset, make_summary, build_forecast, answer_data_question, infer_field_roles, build_segment_analysis, build_universal_insights
 from deck_generator import create_pitch_deck
 from report_generator import create_pdf_report
@@ -641,12 +645,20 @@ with forecast:
                 m2.metric("Naive baseline MAE",f"{result['naive_mae']:,.2f}")
                 m3.metric("Baseline comparison","Trend wins" if result["beats_naive"] else "Naive wins")
                 fc=pd.DataFrame(result["future"])
+                st.caption(f"{result['history_periods']} historical {result['frequency_label'].lower()} periods · {result['holdout_periods']} holdout periods tested · Forecast frequency: {result['frequency_label'].lower()}")
                 st.dataframe(fc,use_container_width=True,hide_index=True)
                 hist=pd.DataFrame({"_date":df[dc].copy(),"_value":df[mc].copy()})
                 hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
                 hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
-                hist=hist.dropna().sort_values("_date")
-                st.plotly_chart(render_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations")),use_container_width=True)
+                hist=hist.replace([float("inf"),float("-inf")],pd.NA).dropna().sort_values("_date")
+                hist["_period"]=hist["_date"].dt.to_period("M").dt.to_timestamp() if result["frequency"]=="MS" else hist["_date"]
+                history_plot=hist.groupby("_period",as_index=False)["_value"].sum() if result["frequency"]=="MS" else hist.rename(columns={"_date":"_period"})
+                history_plot=history_plot.rename(columns={"_period":"Period","_value":"Actual"})
+                future_plot=fc.rename(columns={"period":"Period","forecast":"Forecast"})
+                future_plot["Period"]=pd.to_datetime(future_plot["Period"],errors="coerce")
+                combined=history_plot.merge(future_plot,on="Period",how="outer").sort_values("Period")
+                fig=px.line(combined,x="Period",y=["Actual","Forecast"],markers=True,title=f"{mc} · historical and forecast")
+                st.plotly_chart(render_chart(fig),use_container_width=True)
                 st.warning(result["warning"])
             else: st.info(result["reason"])
     else: st.info("Forecasting needs at least one recognised date field and one numeric measure.")
@@ -738,9 +750,30 @@ with deck:
     title=st.text_input("Presentation title","Business Performance & Insights")
     style=st.selectbox("Deck style",["Corporate","Futuristic","Executive"])
     if st.button("Generate pitch deck",type="primary"):
-        data=create_pitch_deck(report,summary,df,title,style)
-        st.download_button("Download editable PowerPoint",data=data,file_name="business_analytics_ai_insights.pptx",mime="application/vnd.openxmlformats-officedocument.presentationml.presentation")
-        st.success("Presentation generated. Validate assumptions and business context before presenting.")
+        try:
+            data=create_pitch_deck(report,summary,df,title,style)
+            st.session_state["preview_pitch_deck"]=data
+            st.success("Presentation generated. Review the slide preview before downloading.")
+        except Exception as exc:
+            st.error(f"Unable to generate the pitch deck: {exc}")
+    if st.session_state.get("preview_pitch_deck"):
+        deck_bytes=st.session_state["preview_pitch_deck"]
+        try:
+            presentation=Presentation(BytesIO(deck_bytes))
+            st.markdown("#### Pitch deck preview")
+            st.caption(f"{len(presentation.slides)} slides · Text and content preview")
+            for slide_index,slide in enumerate(presentation.slides, start=1):
+                slide_text=[shape.text.strip() for shape in slide.shapes if getattr(shape,"has_text_frame",False) and shape.text.strip()]
+                with st.container(border=True):
+                    st.markdown(f"**Slide {slide_index}**")
+                    if slide_text:
+                        for line in slide_text:
+                            st.write(line)
+                    else:
+                        st.caption("Visual slide content")
+            st.download_button("Download editable PowerPoint",data=deck_bytes,file_name="business_analytics_ai_insights.pptx",mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",key="download_pitch_deck")
+        except Exception as exc:
+            st.error(f"Unable to create the slide preview: {exc}")
 
 with pdf_report:
     st.subheader("Generate a decision-ready PDF report")
@@ -751,6 +784,12 @@ with pdf_report:
         try:
             pdf_bytes = create_pdf_report(report, summary, source_name, pdf_title, pdf_style)
             safe_title = re.sub(r"[^A-Za-z0-9_-]+", "_", pdf_title.strip()).strip("_-") or "business_analytics_ai_report"
+            st.markdown("#### PDF report preview")
+            st.components.v1.html(
+                f'<iframe src="data:application/pdf;base64,{base64.b64encode(pdf_bytes).decode("ascii")}" width="100%" height="720" style="border:1px solid {accent}66;border-radius:12px"></iframe>',
+                height=735,
+                scrolling=False,
+            )
             st.download_button(
                 "Download PDF report",
                 data=pdf_bytes,
@@ -807,6 +846,20 @@ with excel_report:
         try:
             excel_bytes = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data, dashboard_config)
             safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", excel_title.strip()).strip("_-") or "business_analytics_ai_report"
+            st.markdown("#### Excel workbook preview")
+            preview_book=load_workbook(BytesIO(excel_bytes),read_only=True,data_only=True)
+            preview_sheet=st.selectbox("Preview worksheet",preview_book.sheetnames,key="excel_preview_sheet")
+            preview_ws=preview_book[preview_sheet]
+            preview_rows=list(preview_ws.iter_rows(min_row=1,max_row=min(preview_ws.max_row,21),values_only=True))
+            if preview_rows:
+                preview_headers=[str(value) if value is not None else f"Column {i+1}" for i,value in enumerate(preview_rows[0])]
+                preview_data=[list(row) for row in preview_rows[1:]]
+                preview_frame=pd.DataFrame(preview_data,columns=preview_headers)
+                st.dataframe(preview_frame,use_container_width=True,hide_index=True)
+                st.caption(f"Showing up to 20 data rows from '{preview_sheet}'. Download the workbook to inspect full data, formulas and editable charts.")
+            else:
+                st.info("This worksheet is empty.")
+            preview_book.close()
             st.download_button(
                 "Download Excel analytics report",
                 data=excel_bytes,

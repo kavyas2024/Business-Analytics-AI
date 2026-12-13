@@ -73,13 +73,23 @@ def build_forecast(df, date_col, metric, periods=3):
     temp["_forecast_value"]=pd.to_numeric(temp["_forecast_value"],errors="coerce")
     temp=temp.replace([np.inf,-np.inf],np.nan).dropna().sort_values("_forecast_date")
     if len(temp)<12: return {"available":False,"reason":"At least 12 dated observations are needed for a basic holdout-tested forecast."}
-    freq="MS" if temp["_forecast_date"].dt.day.nunique()==1 else "D"
+    date_span=(temp["_forecast_date"].max()-temp["_forecast_date"].min()).days
+    # Sparse, irregular observations spread over several months are business-monthly
+    # data, not daily data. Aggregate them into calendar months before forecasting.
+    if date_span >= 90 and temp["_forecast_date"].dt.to_period("M").nunique() >= 6:
+        freq="MS"
+        temp["_forecast_date"]=temp["_forecast_date"].dt.to_period("M").dt.to_timestamp()
+    else:
+        gaps=temp["_forecast_date"].sort_values().drop_duplicates().diff().dropna().dt.total_seconds()/86400
+        median_gap=float(gaps.median()) if len(gaps) else 1.0
+        freq="W-MON" if median_gap >= 5 else "D"
     series=temp.set_index("_forecast_date")["_forecast_value"].resample(freq).sum().dropna()
-    if len(series)<12: return {"available":False,"reason":"At least 12 non-empty time periods are needed after aggregation."}
+    if len(series)<8: return {"available":False,"reason":"At least 8 non-empty time periods are needed for a basic holdout-tested forecast. Add more history or choose a broader time frequency."}
     values=series.astype(float).values
-    split=max(8,int(len(values)*.8))
+    split=max(6,int(len(values)*.8))
+    test_size=len(values)-split
+    if test_size<2 or split<6: return {"available":False,"reason":"Not enough history to train and evaluate a holdout forecast. At least 8 non-empty periods are required."}
     train,test=values[:split],values[split:]
-    if len(test)<2: return {"available":False,"reason":"Not enough holdout periods to evaluate forecast error."}
     x=np.arange(len(train))
     slope,intercept=np.polyfit(x,train,1)
     pred=intercept+slope*np.arange(len(train),len(train)+len(test))
@@ -92,7 +102,7 @@ def build_forecast(df, date_col, metric, periods=3):
     forecast=(fintercept+fslope*future_x).tolist()
     last=series.index[-1]
     future_dates=pd.date_range(last,periods=periods+1,freq=freq)[1:]
-    return {"available":True,"metric":metric,"date":date_col,"frequency":freq,"history_periods":len(values),
+    return {"available":True,"metric":metric,"date":date_col,"frequency":freq,"history_periods":len(values),"frequency_label":"Monthly" if freq=="MS" else "Weekly" if freq=="W-MON" else "Daily",
             "holdout_periods":len(test),"mae":mae,"naive_mae":naive_mae,
             "beats_naive":mae<naive_mae,"future":[{"period":d.strftime("%Y-%m-%d"),"forecast":float(v)} for d,v in zip(future_dates,forecast)],
             "warning":"Exploratory linear trend only. It does not model seasonality, causal drivers or external events."}
