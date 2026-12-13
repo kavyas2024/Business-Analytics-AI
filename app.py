@@ -16,23 +16,18 @@ from template_mapper import suggest_mapping, template_headers, fill_template
 from calculation_engine import AGGREGATIONS, calculate_metric, calculate_ratio, formula_preview
 from copilot_engine import SUPPORTED as COPILOT_OPERATIONS, build_plan, apply_plan, DataFrameHistory
 
-st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Business Analytics AI", page_icon="✦", layout="wide", initial_sidebar_state="expanded")
 THEMES = {
  "Futuristic Dark": ("#090D1A","#F4F7FF","#8B7CFF","#37D6F5"),
  "Luxury Professional": ("#101113","#F4F1E9","#D7C28A","#9DB4C8"),
  "Modern Minimal": ("#F4F6FA","#172033","#5865D9","#087F78")
 }
-# Keep all first-use controls in the main page so mobile users see the workspace.
-st.markdown("## ✦ Business Analytics AI")
-control_col, _ = st.columns([1, 2])
-with control_col:
+# Keep the familiar sidebar. Its controls are styled from the active visual identity below.
+with st.sidebar:
+    st.markdown("## ✦ Business Analytics AI")
     theme = st.selectbox("Visual identity", list(THEMES), key="workspace_theme")
-with st.expander("＋ Upload data / reference template", expanded=False):
-    upload_col, template_col = st.columns(2)
-    with upload_col:
-        uploads = st.file_uploader("Upload Excel or CSV files", type=["csv", "xlsx", "xls"], accept_multiple_files=True, help="Select several files together. Each file is validated independently.")
-    with template_col:
-        template_upload = st.file_uploader("Reference Excel template (optional)", type=["xlsx"], help="Upload a separate workbook whose layout and formatting should be preserved.")
+    uploads = st.file_uploader("Upload Excel or CSV files", type=["csv", "xlsx", "xls"], accept_multiple_files=True, help="Select several files together. Each file is validated independently.")
+    template_upload = st.file_uploader("Reference Excel template (optional)", type=["xlsx"], help="Upload a separate workbook whose layout and formatting should be preserved.")
     st.caption("Use synthetic or anonymised data. Avoid uploading confidential information to a public deployment.")
 
 bg,fg,accent,accent2=THEMES[theme]
@@ -426,6 +421,69 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .upload-guidance {{ padding:15px 18px;border:1px solid {accent}55;border-radius:14px;background:linear-gradient(100deg,{accent}18,{bg}D9);color:{fg};font-weight:600; }}
 @media(max-width:850px) {{ .analytics-hero {{ grid-template-columns:1fr; }}.analytics-visual {{ transform:none; }}.workflow-strip {{ grid-template-columns:1fr; }} }}
 @media(max-width:560px) {{ .analytics-hero {{ padding:22px 18px;border-radius:18px; }}.visual-metrics {{ gap:6px; }}.visual-metric {{ padding:8px; }}.hero-capabilities span {{ font-size:.67rem; }} }}
+/* Definitive theme-aware styling for Streamlit BaseWeb selectbox (including sidebar). */
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [role="combobox"],
+.stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  border: 1px solid {accent} !important;
+  border-radius: 10px !important;
+  color: {fg} !important;
+  box-shadow: none !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] span,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] div,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] input,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] svg {{
+  color: {fg} !important;
+  fill: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+body [data-baseweb="popover"], body [data-baseweb="menu"], body [role="listbox"] {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  border: 1px solid {accent} !important;
+}}
+body [data-baseweb="popover"] *, body [data-baseweb="menu"] *, body [role="listbox"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+body [role="option"]:hover, body [role="option"][aria-selected="true"] {{
+  background: {accent}22 !important;
+  color: {fg} !important;
+}}
+/* Give the landing canvas a deliberate data-product atmosphere without hiding content. */
+.stApp {{
+  background:
+    radial-gradient(ellipse at 86% 8%, {accent}20 0%, transparent 34%),
+    radial-gradient(ellipse at 4% 42%, {accent2}12 0%, transparent 32%),
+    linear-gradient(145deg, {bg} 0%, color-mix(in srgb, {bg} 92%, {accent} 8%) 100%) !important;
+}}
+.analytics-hero {{
+  min-height: 350px;
+  background:
+    radial-gradient(circle at 78% 20%, {accent2}24 0%, transparent 28%),
+    radial-gradient(ellipse at 94% 86%, {accent}28 0%, transparent 42%),
+    linear-gradient(118deg, {bg} 0%, color-mix(in srgb, {bg} 86%, {accent} 14%) 100%) !important;
+  border: 1px solid {accent}70 !important;
+  box-shadow: 0 24px 70px {accent}18, inset 0 1px 0 #FFFFFF20 !important;
+}}
+.analytics-visual {{
+  background: linear-gradient(145deg, color-mix(in srgb, {bg} 82%, {accent} 18%), {bg}) !important;
+  backdrop-filter: blur(14px);
+}}
+[data-testid="stSidebar"] {{ border-right: 1px solid {accent}44; }}
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section,
+[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] {{
+  background: color-mix(in srgb, {bg} 92%, {accent} 8%) !important;
+  border: 1px solid {accent}66 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section *,
+[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
 </style>""",unsafe_allow_html=True)
 
 # Focus the entry screen on a visual analytics workspace, not a generic landing page.
