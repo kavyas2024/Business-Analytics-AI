@@ -376,14 +376,88 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
   fill: {fg} !important;
   color: {fg} !important;
 }}
+/* Analytics product visual: abstract chartwork, no fabricated business figures. */
+.analytics-hero {{
+  position:relative; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr); gap:clamp(24px,4vw,54px);
+  align-items:center; overflow:hidden; padding:clamp(26px,4vw,52px); margin:8px 0 18px;
+  border:1px solid {accent}55; border-radius:26px;
+  background:radial-gradient(ellipse at 82% 18%,{accent}25,transparent 42%),linear-gradient(120deg,{bg}F5 0%,{bg}E8 58%,{accent}16 100%);
+  box-shadow:0 22px 65px {accent}14, inset 0 1px 0 #FFFFFF18;
+}}
+.analytics-hero:before {{ content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient({accent}28 1px,transparent 1px),linear-gradient(90deg,{accent}28 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(110deg,transparent 12%,black 100%); }}
+.analytics-hero-copy,.analytics-visual {{ position:relative;z-index:1;min-width:0; }}
+.analytics-hero .workspace-eyebrow {{ color:{accent}!important;font-size:.7rem;font-weight:850;letter-spacing:.17em;margin-bottom:18px; }}
+.hero-chip {{ display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid {accent}66;border-radius:999px;background:{accent}14;color:{fg};font-size:.68rem;font-weight:800;letter-spacing:.12em;margin-bottom:12px; }}
+.pulse-dot {{ width:7px;height:7px;border-radius:50%;background:{accent2};box-shadow:0 0 12px {accent2}; }}
+.analytics-hero h1 {{ color:{fg}!important;-webkit-text-fill-color:{fg}!important;font-size:clamp(2.15rem,4.4vw,4rem);font-weight:850;letter-spacing:-.055em;line-height:1.02;margin:0 0 16px;max-width:650px; }}
+.analytics-hero h1 span {{ background:linear-gradient(90deg,{accent},{accent2});background-clip:text;-webkit-background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important; }}
+.analytics-hero-copy>p {{ color:{fg}!important;font-size:1.02rem;line-height:1.7;max-width:590px;opacity:.82;margin:0; }}
+.hero-capabilities {{ display:flex;flex-wrap:wrap;gap:8px;margin-top:22px; }}
+.hero-capabilities span {{ border:1px solid {accent}55;background:{accent}12;color:{fg};border-radius:999px;padding:8px 11px;font-size:.73rem;font-weight:700; }}
+.analytics-visual {{ border:1px solid {accent}66;border-radius:20px;padding:17px;background:linear-gradient(145deg,{bg}E8,{accent}16);box-shadow:0 18px 48px {accent}18,inset 0 1px 0 #FFFFFF20;transform:perspective(900px) rotateY(-4deg); }}
+.visual-topline,.chart-label,.visual-footer {{ display:flex;justify-content:space-between;align-items:center;gap:8px;color:{fg};font-size:.62rem;font-weight:850;letter-spacing:.12em; }}
+.live-mark {{ color:{accent2};font-size:.58rem; }}
+.visual-metrics {{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 12px; }}
+.visual-metric {{ min-height:66px;border:1px solid {accent}44;border-radius:11px;padding:10px;background:{bg}A8;display:flex;flex-direction:column;justify-content:space-between; }}
+.visual-metric small {{ color:{fg};opacity:.68;font-size:.52rem;font-weight:800;letter-spacing:.09em; }}
+.visual-metric b {{ color:{accent};font-size:1.3rem;line-height:1; }}
+.visual-metric i {{ display:block;width:72%;height:3px;border-radius:9px;background:linear-gradient(90deg,{accent},{accent2});opacity:.72; }}
+.visual-chart {{ border:1px solid {accent}38;border-radius:12px;padding:11px 11px 8px;background:{bg}A8; }}
+.chart-label {{ font-size:.55rem;opacity:.72;margin-bottom:4px; }}
+.visual-chart svg {{ width:100%;height:auto;display:block;overflow:visible; }}
+.chart-grid {{ stroke:{accent}35;stroke-width:1;stroke-dasharray:3 5;fill:none; }}
+.chart-line {{ stroke:{accent};stroke-width:3.5;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 5px {accent}88); }}
+.chart-point {{ fill:{accent2};stroke:{bg};stroke-width:3; }}
+.chart-bars {{ display:flex;align-items:flex-end;gap:5px;height:25px;padding:0 3px;opacity:.72; }}
+.chart-bars i {{ flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,{accent2},{accent}55);height:var(--h,55%); }}
+.chart-bars i:nth-child(3n) {{ height:85%; }}.chart-bars i:nth-child(3n + 1) {{ height:45%; }}.chart-bars i:nth-child(3n + 2) {{ height:68%; }}
+.visual-footer {{ justify-content:center;gap:12px;margin-top:13px;font-size:.58rem; }}.visual-footer b {{ color:{accent};font-size:.9rem; }}
+.workflow-strip {{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px; }}
+.workflow-strip>div {{ display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:13px 15px;border:1px solid {accent}38;border-radius:14px;background:linear-gradient(130deg,{accent}10,{bg}B8); }}
+.workflow-strip>div>span {{ grid-row:span 2;color:{accent};font-size:.72rem;font-weight:900;letter-spacing:.08em; }}
+.workflow-strip b {{ color:{fg};font-size:.85rem; }}.workflow-strip small {{ color:{fg};opacity:.68;font-size:.7rem; }}
+.upload-guidance {{ padding:15px 18px;border:1px solid {accent}55;border-radius:14px;background:linear-gradient(100deg,{accent}18,{bg}D9);color:{fg};font-weight:600; }}
+@media(max-width:850px) {{ .analytics-hero {{ grid-template-columns:1fr; }}.analytics-visual {{ transform:none; }}.workflow-strip {{ grid-template-columns:1fr; }} }}
+@media(max-width:560px) {{ .analytics-hero {{ padding:22px 18px;border-radius:18px; }}.visual-metrics {{ gap:6px; }}.visual-metric {{ padding:8px; }}.hero-capabilities span {{ font-size:.67rem; }} }}
 </style>""",unsafe_allow_html=True)
 
-# Keep the first screen focused on the analytics workspace, not a separate landing page.
+# Focus the entry screen on a visual analytics workspace, not a generic landing page.
 st.markdown(f"""
-<div class="workspace-header">
-  <div class="workspace-eyebrow">BUSINESS ANALYTICS AI · {theme.upper()}</div>
-  <h1>Business Analytics Workspace</h1>
-  <p>Upload a spreadsheet to analyse it, explore insights, forecast trends and prepare reports.</p>
+<div class="analytics-hero">
+  <div class="analytics-hero-copy">
+    <div class="workspace-eyebrow">BUSINESS ANALYTICS AI · {theme.upper()}</div>
+    <div class="hero-chip"><span class="pulse-dot"></span> DATA TO DECISIONS</div>
+    <h1>Turn raw data into <span>clear direction.</span></h1>
+    <p>Explore performance, uncover patterns, understand what changed and prepare your next business decision.</p>
+    <div class="hero-capabilities">
+      <span>✦ Automated analysis</span><span>◈ Interactive dashboards</span><span>↗ Forecasts & reports</span>
+    </div>
+  </div>
+  <div class="analytics-visual" aria-hidden="true">
+    <div class="visual-topline"><span>INSIGHT OVERVIEW</span><span class="live-mark">● WORKSPACE</span></div>
+    <div class="visual-metrics">
+      <div class="visual-metric"><small>PERFORMANCE</small><b class="metric-spark">↗</b><i></i></div>
+      <div class="visual-metric"><small>TRENDS</small><b class="metric-spark">⌁</b><i></i></div>
+      <div class="visual-metric"><small>OPPORTUNITY</small><b class="metric-spark">✧</b><i></i></div>
+    </div>
+    <div class="visual-chart">
+      <div class="chart-label"><span>BUSINESS SIGNALS</span><span>LIVE VIEW</span></div>
+      <svg viewBox="0 0 520 176" role="presentation">
+        <defs><linearGradient id="areaGlow" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="{accent}" stop-opacity=".38"/><stop offset="100%" stop-color="{accent}" stop-opacity="0"/></linearGradient></defs>
+        <path d="M0 34H520 M0 78H520 M0 122H520 M0 166H520" class="chart-grid"/>
+        <path d="M0 142 C42 132 54 108 92 116 S145 134 182 94 S236 108 274 76 S334 90 368 54 S426 70 460 36 S495 48 520 18 L520 176 L0 176Z" fill="url(#areaGlow)"/>
+        <path d="M0 142 C42 132 54 108 92 116 S145 134 182 94 S236 108 274 76 S334 90 368 54 S426 70 460 36 S495 48 520 18" class="chart-line"/>
+        <circle cx="368" cy="54" r="5" class="chart-point"/><circle cx="460" cy="36" r="5" class="chart-point"/>
+      </svg>
+      <div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="visual-footer"><span>DATA</span><b>→</b><span>INSIGHTS</span><b>→</b><span>ACTION</span></div>
+  </div>
+</div>
+<div class="workflow-strip">
+  <div><span>01</span><b>Upload</b><small>Bring your Excel or CSV data</small></div>
+  <div><span>02</span><b>Understand</b><small>Explore KPIs, patterns and segments</small></div>
+  <div><span>03</span><b>Move forward</b><small>Forecast and create reports</small></div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -426,7 +500,7 @@ else:
     if st.button("Explore the synthetic retail demo",type="primary"):
         st.session_state.demo=True
         st.rerun()
-    st.info("Upload one or more CSV/Excel files, or open the included synthetic retail demo.")
+    st.markdown('<div class="upload-guidance">← Upload an Excel or CSV file from the sidebar, or explore the synthetic retail demo above to see the dashboards and insights in action.</div>', unsafe_allow_html=True)
     st.stop()
 
 if df.empty:
