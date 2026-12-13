@@ -24,7 +24,36 @@ A Streamlit decision-intelligence prototype that turns uploaded CSV/Excel data i
 - **Evidence-backed data signals** for missingness and concentration, without assuming a particular industry
 - Interactive 2D exploration and conditional true 3D scatter
 - Editable PowerPoint decision presentation
+- One-click PDF analytics report with executive summary, KPI table, verified facts, statistical flags, investigation prompts, and methodology notes
+- Customizable Excel dashboard builder with selectable dimension, measure, aggregation, and editable Excel bar/line/pie charts
 - Regression tests for upload/mapping, analytics, deterministic calculations, and Universal Analytics with GitHub Actions CI
+
+## Generate a PDF report
+
+1. Launch the app and upload a CSV/Excel file, or open the synthetic retail demo.
+2. If multiple files are uploaded, choose the individual or compatible combined dataset you want to analyse.
+3. Open the **PDF report** tab.
+4. Enter a report title and select **Corporate**, **Futuristic**, or **Executive** styling.
+5. Select **Generate PDF report**, then download the generated file.
+
+The report is built from the currently selected dataset and its existing analytics profile. It includes:
+- A dataset snapshot (record count, field count, missing cells, and duplicate rows)
+- An executive readout and detected KPI measures
+- A vector bar chart of the largest absolute numeric totals
+- Verified descriptive facts, IQR review flags, and investigation prompts
+- Methodology and limitations so statistical signals are not mistaken for confirmed causes
+
+The report is generated locally in the Streamlit app session with ReportLab. It does not call an external generative-AI service. Review KPI labels, units, field definitions, and business context before sharing the PDF.
+
+## Generate an Excel analytics report
+
+1. Launch the app and upload a CSV/Excel file, or open the synthetic retail demo.
+2. Choose the individual or compatible combined dataset to analyse.
+3. Open the **Excel report** tab, enter a title, and select a workbook style.
+4. Choose whether to include the original selected dataset in a **Raw Data** worksheet.
+5. Generate and download the Excel analytics workbook.
+
+The workbook contains an executive summary, detected KPI analysis, column-level data quality, verified descriptive facts, statistical review flags, and investigation prompts. Configure an optional dashboard chart by choosing a dimension, measure or record count, aggregation, and chart type; the exported chart and its source data are editable in Excel. When available, a KPI totals chart is included on the summary sheet. Tables are filterable, headers are styled, and worksheets use frozen header rows. Statistical flags are review prompts, not confirmed errors or causes. The workbook is generated locally from the selected dataset and its existing analytics profile.
 
 ## Run locally
 ```bash
