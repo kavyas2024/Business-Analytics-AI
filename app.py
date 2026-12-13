@@ -655,6 +655,7 @@ with forecast:
                 history_plot=hist.groupby("_period",as_index=False)["_value"].sum() if result["frequency"]=="MS" else hist.rename(columns={"_date":"_period"})
                 history_plot=history_plot.rename(columns={"_period":"Period","_value":"Actual"})
                 future_plot=fc.rename(columns={"period":"Period","forecast":"Forecast"})
+                future_plot["Period"]=pd.to_datetime(future_plot["Period"],errors="coerce")
                 combined=history_plot.merge(future_plot,on="Period",how="outer").sort_values("Period")
                 fig=px.line(combined,x="Period",y=["Actual","Forecast"],markers=True,title=f"{mc} · historical and forecast")
                 st.plotly_chart(render_chart(fig),use_container_width=True)
