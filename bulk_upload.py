@@ -12,10 +12,18 @@ def read_upload(upload):
     if suffix not in SUPPORTED:
         raise ValueError(f"Unsupported file type: {suffix or 'unknown'}")
     upload.seek(0)
-    if suffix == ".csv":
-        frame = pd.read_csv(upload)
-    else:
-        frame = pd.read_excel(upload)
+    try:
+        if suffix == ".csv":
+            # utf-8-sig also handles common Excel-exported CSV files with a BOM.
+            frame = pd.read_csv(upload, encoding="utf-8-sig")
+        else:
+            frame = pd.read_excel(upload)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError("The file is empty or has no readable column headers.") from exc
+    except pd.errors.ParserError as exc:
+        raise ValueError("The CSV file could not be parsed. Check its delimiters and row structure.") from exc
+    except UnicodeDecodeError as exc:
+        raise ValueError("The CSV encoding is not supported. Save the file as UTF-8 and upload it again.") from exc
     if frame.empty:
         raise ValueError("The file contains no data rows.")
     frame.columns = make_unique_headers(frame.columns)
