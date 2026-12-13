@@ -255,24 +255,24 @@ with forecast:
         forecast_measures=[field for field in report["numeric"] if field != dc] or [field for field in report["numeric"] if field not in report["dates"]]
         if not forecast_measures:
             st.info("Forecasting needs a numeric measure that is different from the selected date field.")
-            st.stop()
-        mc=st.selectbox("Measure to forecast",forecast_measures,key="fc_metric")
-        periods=st.slider("Periods ahead",1,12,3)
-        result=build_forecast(df,dc,mc,periods)
-        if result["available"]:
-            m1,m2,m3=st.columns(3)
-            m1.metric("Holdout MAE",f"{result['mae']:,.2f}")
-            m2.metric("Naive baseline MAE",f"{result['naive_mae']:,.2f}")
-            m3.metric("Baseline comparison","Trend wins" if result["beats_naive"] else "Naive wins")
-            fc=pd.DataFrame(result["future"])
-            st.dataframe(fc,use_container_width=True,hide_index=True)
-            hist=pd.DataFrame({"_date":df[dc].copy(),"_value":df[mc].copy()})
-            hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
-            hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
-            hist=hist.dropna().sort_values("_date")
-            st.plotly_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations"),use_container_width=True)
-            st.warning(result["warning"])
-        else: st.info(result["reason"])
+        else:
+            mc=st.selectbox("Measure to forecast",forecast_measures,key="fc_metric")
+            periods=st.slider("Periods ahead",1,12,3)
+            result=build_forecast(df,dc,mc,periods)
+            if result["available"]:
+                m1,m2,m3=st.columns(3)
+                m1.metric("Holdout MAE",f"{result['mae']:,.2f}")
+                m2.metric("Naive baseline MAE",f"{result['naive_mae']:,.2f}")
+                m3.metric("Baseline comparison","Trend wins" if result["beats_naive"] else "Naive wins")
+                fc=pd.DataFrame(result["future"])
+                st.dataframe(fc,use_container_width=True,hide_index=True)
+                hist=pd.DataFrame({"_date":df[dc].copy(),"_value":df[mc].copy()})
+                hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
+                hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
+                hist=hist.dropna().sort_values("_date")
+                st.plotly_chart(px.scatter(hist,x="_date",y="_value",title="Historical observations"),use_container_width=True)
+                st.warning(result["warning"])
+            else: st.info(result["reason"])
     else: st.info("Forecasting needs at least one recognised date field and one numeric measure.")
 
 with calculations:
