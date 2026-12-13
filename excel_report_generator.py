@@ -92,7 +92,7 @@ def _style_sheet(ws, palette, has_header=True):
 
 
 def create_excel_report(report, summary, source_name, dataframe, title="Business Analytics Report",
-                        style="Corporate", include_raw_data=True):
+                        style="Corporate", include_raw_data=True, dashboard_config=None):
     """Return an in-memory .xlsx workbook containing descriptive evidence and optional raw data."""
     palette = PALETTES.get(style, PALETTES["Corporate"])
     wb = Workbook()
@@ -258,6 +258,62 @@ def create_excel_report(report, summary, source_name, dataframe, title="Business
         overview.add_chart(chart, "H12")
         overview.column_dimensions["H"].width = 24
         overview.column_dimensions["I"].width = 18
+    # Optional user-configured dashboard chart; values are aggregated from the selected dataset.
+    if isinstance(dashboard_config, dict):
+        dimension = dashboard_config.get("dimension")
+        measure = dashboard_config.get("measure")
+        aggregation = dashboard_config.get("aggregation", "Sum")
+        chart_kind = dashboard_config.get("chart_type", "Bar")
+        if dimension in dataframe.columns and (measure in dataframe.columns or aggregation == "Count"):
+            values = dataframe[[dimension] + ([measure] if measure in dataframe.columns else [])].copy()
+            if measure in values.columns:
+                values[measure] = pd.to_numeric(values[measure], errors="coerce")
+            grouped = values.groupby(dimension, dropna=False)[measure].agg(
+                "sum" if aggregation == "Sum" else "mean" if aggregation == "Average" else "count"
+            ) if measure in values.columns else values.groupby(dimension, dropna=False).size()
+            grouped = grouped.replace([float("inf"), float("-inf")], pd.NA).dropna().sort_values(ascending=False).head(20)
+            if not grouped.empty:
+                dashboard = wb.create_sheet("Interactive Dashboard", 0)
+                dashboard.sheet_view.showGridLines = False
+                dashboard.merge_cells("A1:F1")
+                dashboard["A1"] = "Interactive Analytics Dashboard"
+                dashboard["A1"].font = Font(name="Aptos Display", size=20, bold=True, color="FFFFFF")
+                dashboard["A1"].fill = PatternFill("solid", fgColor=palette["navy"])
+                dashboard["A3"] = "Dimension"
+                dashboard["B3"] = _safe_text(dimension)
+                dashboard["A4"] = "Measure"
+                dashboard["B4"] = _safe_text(measure if aggregation != "Count" else "Record count")
+                dashboard["A5"] = "Aggregation"
+                dashboard["B5"] = aggregation
+                dashboard["A6"] = "Chart type"
+                dashboard["B6"] = chart_kind
+                dashboard["A8"] = _safe_text(dimension)
+                dashboard["B8"] = f"{aggregation} · {_safe_text(measure) if measure else 'Records'}"
+                for cell in dashboard[8]:
+                    cell.fill = PatternFill("solid", fgColor=palette["navy"])
+                    cell.font = Font(bold=True, color="FFFFFF")
+                for row_num, (label, value) in enumerate(grouped.items(), start=9):
+                    dashboard.cell(row_num, 1, _safe_text(label))
+                    dashboard.cell(row_num, 2, float(value))
+                    dashboard.cell(row_num, 2).number_format = "#,##0.00;[Red]-#,##0.00"
+                if chart_kind == "Line":
+                    chart = LineChart()
+                elif chart_kind == "Pie":
+                    chart = PieChart()
+                else:
+                    chart = BarChart()
+                    chart.type = "bar"
+                chart.title = f"{aggregation} by {dimension}"
+                chart.height = 9
+                chart.width = 17
+                chart.add_data(Reference(dashboard, min_col=2, min_row=8, max_row=8 + len(grouped)), titles_from_data=True)
+                chart.set_categories(Reference(dashboard, min_col=1, min_row=9, max_row=8 + len(grouped)))
+                dashboard.add_chart(chart, "D3")
+                dashboard.column_dimensions["A"].width = 28
+                dashboard.column_dimensions["B"].width = 22
+                dashboard.freeze_panes = "A9"
+                dashboard.sheet_properties.tabColor = palette["accent"]
+
     buffer = BytesIO()
     wb.save(buffer)
     return buffer.getvalue()
