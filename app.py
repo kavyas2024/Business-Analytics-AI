@@ -342,6 +342,40 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
   -webkit-text-fill-color: {fg} !important;
 }}
 [data-testid="stSidebar"] [data-testid="stSelectbox"] svg {{ fill: {fg} !important; }}
+/* Light-theme notice and select surfaces must never inherit Streamlit dark defaults. */
+.stApp [data-testid="stAlert"],
+.stApp [data-testid="stNotification"],
+.stApp [data-baseweb="notification"],
+.stApp .stAlert {{
+  background: color-mix(in srgb, {bg} 94%, {accent} 6%) !important;
+  border: 1px solid {accent}66 !important;
+  color: {fg} !important;
+}}
+.stApp [data-testid="stAlert"] *,
+.stApp [data-testid="stNotification"] *,
+.stApp [data-baseweb="notification"] *,
+.stApp .stAlert * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+.stApp [data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
+[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
+  background-color: {bg} !important;
+  border: 1px solid {accent}88 !important;
+  color: {fg} !important;
+}}
+.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] *,
+.stApp [data-testid="stMultiSelect"] div[data-baseweb="select"] *,
+[data-testid="stSidebar"] div[data-baseweb="select"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] svg,
+[data-testid="stSidebar"] div[data-baseweb="select"] svg {{
+  fill: {fg} !important;
+  color: {fg} !important;
+}}
 </style>""",unsafe_allow_html=True)
 
 # Keep the first screen focused on the analytics workspace, not a separate landing page.
