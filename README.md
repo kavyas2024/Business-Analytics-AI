@@ -44,6 +44,16 @@ The report is built from the currently selected dataset and its existing analyti
 
 The report is generated locally in the Streamlit app session with ReportLab. It does not call an external generative-AI service. Review KPI labels, units, field definitions, and business context before sharing the PDF.
 
+## Generate an Excel analytics report
+
+1. Launch the app and upload a CSV/Excel file, or open the synthetic retail demo.
+2. Choose the individual or compatible combined dataset to analyse.
+3. Open the **Excel report** tab, enter a title, and select a workbook style.
+4. Choose whether to include the original selected dataset in a **Raw Data** worksheet.
+5. Generate and download the Excel analytics workbook.
+
+The workbook contains an executive summary, detected KPI analysis, column-level data quality, verified descriptive facts, statistical review flags, and investigation prompts. When available, a KPI totals chart is included on the summary sheet. Tables are filterable, headers are styled, and worksheets use frozen header rows. Statistical flags are review prompts, not confirmed errors or causes. The workbook is generated locally from the selected dataset and its existing analytics profile.
+
 ## Run locally
 ```bash
 pip install -r requirements.txt
