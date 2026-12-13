@@ -273,6 +273,37 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .workspace-eyebrow {{ color: {accent} !important; font-size: .72rem; font-weight: 800; letter-spacing: .16em; margin-bottom: 8px; }}
 .workspace-header h1 {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1.12; margin: 0 0 8px; }}
 .workspace-header p {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; opacity: .82; margin: 0; }}
+/* Force the selected theme colours on BaseWeb select controls, not just their wrapper. */
+.stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+.stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+[data-testid="stSidebar"] [data-baseweb="select"] > div {{
+  background-color: {bg} !important;
+  border: 1px solid {accent}88 !important;
+  color: {fg} !important;
+}}
+.stApp [data-testid="stSelectbox"] [data-baseweb="select"] *,
+.stApp [data-testid="stMultiSelect"] [data-baseweb="select"] *,
+[data-testid="stSidebar"] [data-baseweb="select"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
+.stApp [data-testid="stSelectbox"] [data-baseweb="select"] svg,
+[data-testid="stSidebar"] [data-baseweb="select"] svg {{
+  fill: {fg} !important;
+  color: {fg} !important;
+}}
+.stApp [data-baseweb="popover"],
+.stApp [data-baseweb="menu"],
+.stApp [role="listbox"] {{
+  background-color: {bg} !important;
+  border-color: {accent}66 !important;
+}}
+.stApp [data-baseweb="popover"] *,
+.stApp [data-baseweb="menu"] *,
+.stApp [role="listbox"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+}}
 /* Theme-aware sidebar controls: readable in both light and dark identities. */
 [data-testid="stSidebar"] [data-testid="stFileUploader"] section,
 [data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] {{
