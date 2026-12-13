@@ -28,7 +28,7 @@ class BulkUploadTests(unittest.TestCase):
 
     def test_each_upload_is_validated_independently(self):
         results = profile_uploads([
-            csv_upload("good.csv", "Region,Sales\\nNorth,10\\n"),
+            csv_upload("good.csv", "Region,Sales\nNorth,10\n"),
             csv_upload("bad.txt", "not,a,supported,file"),
         ])
         self.assertEqual([r["status"] for r in results], ["Ready", "Failed"])
@@ -80,7 +80,7 @@ class BulkUploadTests(unittest.TestCase):
         ws["A2"].number_format = "$#,##0.00"
         raw = BytesIO()
         wb.save(raw)
-        source = pd.DataFrame({"Sales": ['=HYPERLINK("https://example.com")', "42"]})
+        source = pd.DataFrame({"Sales": ["=HYPERLINK(\"https://example.com\")", "42"]})
         mapping = {"Revenue": "Sales", "Calculated": None}
         output, audit = fill_template(raw.getvalue(), "Data", 1, 2, source, mapping)
         result = load_workbook(BytesIO(output), data_only=False)
