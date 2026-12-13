@@ -991,18 +991,68 @@ with excel_report:
         excel_bytes = st.session_state["preview_excel_report"]
         safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", st.session_state.get("preview_excel_report_title", excel_title).strip()).strip("_-") or "business_analytics_ai_report"
         try:
-            preview_book = load_workbook(BytesIO(excel_bytes), read_only=True, data_only=True)
+            preview_book = load_workbook(BytesIO(excel_bytes), data_only=True)
+            st.markdown("#### Workbook preview")
+            st.caption(f"{len(preview_book.sheetnames)} worksheets · Select a sheet to inspect its contents before downloading.")
             preview_sheet = st.selectbox("Preview worksheet", preview_book.sheetnames, key="excel_preview_sheet")
             preview_ws = preview_book[preview_sheet]
-            preview_rows = list(preview_ws.iter_rows(min_row=1, max_row=min(preview_ws.max_row, 21), values_only=True))
-            if preview_rows:
-                preview_headers = [str(value) if value is not None else f"Column {i+1}" for i, value in enumerate(preview_rows[0])]
-                preview_data = [list(row) for row in preview_rows[1:]]
-                preview_frame = pd.DataFrame(preview_data, columns=preview_headers)
-                st.dataframe(preview_frame, use_container_width=True, hide_index=True)
-                st.caption(f"Showing up to 20 data rows from '{preview_sheet}'. Download the workbook to inspect full data, formulas and editable charts.")
+
+            if preview_sheet == "Executive Summary":
+                st.markdown(f"### {preview_ws['A1'].value or excel_title}")
+                st.caption(str(preview_ws["A2"].value or ""))
+                st.caption(str(preview_ws["A3"].value or ""))
+                if preview_ws["A6"].value:
+                    with st.container(border=True):
+                        st.markdown("**Executive readout**")
+                        st.write(preview_ws["A6"].value)
+                summary_metrics = []
+                for col in range(1, 5):
+                    label = preview_ws.cell(10, col).value
+                    value = preview_ws.cell(11, col).value
+                    if label is not None:
+                        summary_metrics.append((str(label), value))
+                if summary_metrics:
+                    metric_cols = st.columns(len(summary_metrics))
+                    for metric_col, (label, value) in zip(metric_cols, summary_metrics):
+                        metric_col.metric(label, f"{value:,}" if isinstance(value, (int, float)) else str(value))
+                guide_rows = []
+                for row in range(15, min(preview_ws.max_row, 21) + 1):
+                    sheet_name = preview_ws.cell(row, 1).value
+                    description = preview_ws.cell(row, 2).value
+                    if sheet_name:
+                        guide_rows.append({"Worksheet": sheet_name, "Contents": description})
+                if guide_rows:
+                    st.markdown("**Workbook contents**")
+                    st.dataframe(pd.DataFrame(guide_rows), use_container_width=True, hide_index=True)
+                chart_data = []
+                for row in range(2, min(preview_ws.max_row, 11) + 1):
+                    label, value = preview_ws.cell(row, 8).value, preview_ws.cell(row, 9).value
+                    if label is not None and value is not None:
+                        chart_data.append({"Measure": label, "Total": value})
+                if chart_data:
+                    st.markdown("**Detected KPI totals**")
+                    st.dataframe(pd.DataFrame(chart_data), use_container_width=True, hide_index=True)
             else:
-                st.info("This worksheet is empty.")
+                raw_rows = list(preview_ws.iter_rows(min_row=1, max_row=min(preview_ws.max_row, 26),
+                                                     max_col=min(preview_ws.max_column, 18), values_only=True))
+                cleaned_rows = []
+                for row in raw_rows:
+                    values = list(row)
+                    if any(value is not None for value in values):
+                        cleaned_rows.append(values)
+                if cleaned_rows:
+                    max_used_col = max((i for row in cleaned_rows for i, value in enumerate(row) if value is not None), default=0) + 1
+                    cleaned_rows = [row[:max_used_col] for row in cleaned_rows]
+                    headers = [str(value) if value is not None else f"Column {i+1}" for i, value in enumerate(cleaned_rows[0])]
+                    body = cleaned_rows[1:]
+                    if body:
+                        preview_frame = pd.DataFrame(body, columns=headers)
+                        st.dataframe(preview_frame, use_container_width=True, hide_index=True)
+                    else:
+                        st.dataframe(pd.DataFrame([headers]), use_container_width=True, hide_index=True)
+                    st.caption(f"Showing up to 25 non-empty rows from '{preview_sheet}'. Full data, formulas and editable charts remain in the downloaded workbook.")
+                else:
+                    st.info("This worksheet has no populated cells to preview.")
             preview_book.close()
             st.download_button(
                 "Download Excel analytics report",
