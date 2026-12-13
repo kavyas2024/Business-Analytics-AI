@@ -10,13 +10,22 @@ import numpy as np
 PALETTES={"Corporate":((246,248,252),(25,38,63),(65,91,190)),
           "Futuristic":((10,14,30),(244,247,255),(139,124,255)),
           "Executive":((17,18,20),(246,242,231),(215,194,138))}
+def _contrast_rgb(rgb):
+    """Choose black or white text for readable contrast on a solid colour."""
+    channels = [value / 255 for value in rgb]
+    linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+    luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return RGBColor(0, 0, 0) if (luminance + 0.05) / 0.05 >= 4.5 else RGBColor(255, 255, 255)
+
+
 def create_pitch_deck(report,summary,df,title,style):
     prs=Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
     bg,fg,accent=PALETTES[style]
+    accent_text = _contrast_rgb(accent)
     def slide(head,body=None):
         s=prs.slides.add_slide(prs.slide_layouts[6]); s.background.fill.solid(); s.background.fill.fore_color.rgb=RGBColor(*bg)
         box=s.shapes.add_textbox(Inches(.7),Inches(.55),Inches(12),Inches(.7))
-        p=box.text_frame.paragraphs[0]; p.text=head; p.font.size=Pt(24); p.font.bold=True; p.font.color.rgb=RGBColor(*accent)
+        p=box.text_frame.paragraphs[0]; p.text=head; p.font.size=Pt(24); p.font.bold=True; p.font.color.rgb=accent_text
         if body:
             box=s.shapes.add_textbox(Inches(.9),Inches(1.55),Inches(11.5),Inches(5.2))
             tf=box.text_frame; tf.word_wrap=True
