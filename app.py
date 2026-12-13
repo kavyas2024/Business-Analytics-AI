@@ -519,6 +519,19 @@ div[data-testid="stTabs"] [data-baseweb="tab-border"] {{ display:none !important
   div[data-testid="stTabs"] div[role="tablist"] {{ border-radius:14px !important; padding:.45rem !important; gap:.35rem !important; }}
   div[data-testid="stTabs"] button[role="tab"] {{ font-size:.76rem !important; min-height:2.45rem !important; padding:.5rem .72rem !important; }}
 }}
+/* Increase breathing room between each navigation pill. */
+div[data-testid="stTabs"] div[role="tablist"] {
+  gap: .8rem !important;
+  padding: .8rem 1rem !important;
+}
+div[data-testid="stTabs"] button[role="tab"] {
+  margin: 0 .12rem !important;
+  padding: .72rem 1.15rem !important;
+}
+@media(max-width:760px) {
+  div[data-testid="stTabs"] div[role="tablist"] { gap: .55rem !important; padding: .65rem !important; }
+  div[data-testid="stTabs"] button[role="tab"] { padding: .62rem .9rem !important; }
+}
 </style>""",unsafe_allow_html=True)
 
 # Focus the entry screen on a visual analytics workspace, not a generic landing page.
