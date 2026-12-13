@@ -118,6 +118,44 @@ div[data-testid="stTabs"] button[role="tab"]{{flex:0 0 auto;white-space:nowrap;m
 div[data-testid="stTabs"] button[role="tab"]:focus-visible{{outline:2px solid {accent2};outline-offset:2px}}
 @media (max-width: 760px){{.block-container{{padding-left:1rem;padding-right:1rem;padding-top:1rem}}div[data-testid="stTabs"] button[role="tab"]{{font-size:.82rem;padding-left:.75rem;padding-right:.75rem}}}}
 .stButton>button{{border-radius:12px;border:1px solid {accent}99;min-height:2.8rem}}
+/* Responsive workspace refinements: keep desktop composition intact while making dense
+   analytics controls and visualisations usable on tablets and small screens. */
+@media (max-width: 900px){{
+  .block-container{{max-width:100%;padding-left:1.25rem;padding-right:1.25rem}}
+  .hero{{padding:clamp(22px,4vw,38px);border-radius:22px}}
+  .hero p{{max-width:100%}}
+  .dashboard-intro{{align-items:flex-start;flex-direction:column}}
+  div[data-testid="stHorizontalBlock"]{{flex-wrap:wrap!important;gap:.85rem!important}}
+  div[data-testid="stHorizontalBlock"] > div[data-testid="column"]{{min-width:min(100%,260px)!important;flex:1 1 260px!important}}
+}}
+@media (max-width: 640px){{
+  .block-container{{padding:.85rem .75rem 2rem!important}}
+  .hero{{padding:22px 18px;border-radius:18px;margin-bottom:16px}}
+  .hero h1{{font-size:clamp(1.8rem,9vw,2.65rem);line-height:1.08}}
+  .hero p{{font-size:.98rem;line-height:1.55}}
+  .welcome-shell{{grid-template-columns:minmax(0,1fr);gap:16px}}
+  .welcome-visual{{min-height:205px;border-radius:20px}}
+  .welcome-heading{{font-size:clamp(2.35rem,12vw,3.5rem);overflow-wrap:anywhere}}
+  .welcome-lede{{font-size:1rem;line-height:1.6}}
+  .welcome-card{{padding:17px;border-radius:16px}}
+  .dashboard-heading{{font-size:1.7rem}}
+  .dashboard-panel{{padding:14px;border-radius:16px}}
+  div[data-testid="stHorizontalBlock"]{{gap:.65rem!important}}
+  div[data-testid="stHorizontalBlock"] > div[data-testid="column"]{{min-width:100%!important;flex:1 1 100%!important;width:100%!important}}
+  div[data-testid="stMetric"]{{padding:11px;border-radius:13px;min-width:0}}
+  div[data-testid="stMetricValue"]{{font-size:clamp(1.25rem,7vw,1.8rem)}}
+  div[data-testid="stTabs"] div[role="tablist"]{{gap:.2rem;padding-bottom:.4rem}}
+  div[data-testid="stTabs"] button[role="tab"]{{font-size:.78rem;min-height:2.65rem;padding:0 .65rem}}
+  [data-testid="stDataFrame"],[data-testid="stTable"]{{max-width:100%;overflow-x:auto}}
+  [data-testid="stPlotlyChart"]{{width:100%;max-width:100%;overflow:hidden}}
+  .stButton>button,.stDownloadButton>button{{width:100%;min-height:2.9rem;white-space:normal}}
+  .stTextInput input,.stNumberInput input{{font-size:16px!important}}
+  [data-testid="stFileUploader"]{{width:100%;min-width:0}}
+}}
+@media (prefers-reduced-motion: reduce){{
+  .welcome-card,.stButton>button,.stDownloadButton>button{{transition:none!important}}
+  .stApp:after,.orbit{{animation:none!important}}
+}}
 </style>""",unsafe_allow_html=True)
 
 if not uploads and not st.session_state.get("workspace_entered", False) and not st.session_state.get("demo", False):
