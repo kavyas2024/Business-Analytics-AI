@@ -7,6 +7,7 @@ class PDFReportTests(unittest.TestCase):
     def setUp(self):
         self.report = {
             "rows": 3, "cols": 2, "missing": 1, "duplicates": 0,
+            "stats": {"Revenue": {"sum": 120.0}, "Cost": {"sum": -35.0}},
             "kpis": [{"field": "Revenue", "type": "revenue", "total": 120.0, "average": 40.0}],
             "facts": ["Revenue totals 120.00 across 3 records."],
             "anomalies": [{"field": "Revenue", "count": 1, "share": 1 / 3, "lower": 0.0, "upper": 100.0}],
