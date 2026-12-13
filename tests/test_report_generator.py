@@ -24,6 +24,16 @@ class PDFReportTests(unittest.TestCase):
         data = create_pdf_report(report, "No notable findings.", "empty-sections.csv")
         self.assertTrue(data.startswith(b"%PDF-"))
 
+    def test_chart_ignores_non_finite_and_non_numeric_totals(self):
+        report = {**self.report, "stats": {
+            "Finite": {"sum": 25.0},
+            "Infinite": {"sum": float("inf")},
+            "Not numeric": {"sum": "unknown"},
+            "Malformed": None,
+        }}
+        data = create_pdf_report(report, "Summary", "mixed-values.csv")
+        self.assertTrue(data.startswith(b"%PDF-"))
+
     def test_untrusted_source_text_is_escaped(self):
         data = create_pdf_report(self.report, "Summary", "<script>alert(1)</script>")
         self.assertTrue(data.startswith(b"%PDF-"))
