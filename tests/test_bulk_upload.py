@@ -28,7 +28,7 @@ class BulkUploadTests(unittest.TestCase):
 
     def test_each_upload_is_validated_independently(self):
         results = profile_uploads([
-            csv_upload("good.csv", "Region,Sales\nNorth,10\n"),
+            csv_upload("good.csv", "Region,Sales\\nNorth,10\\n"),
             csv_upload("bad.txt", "not,a,supported,file"),
         ])
         self.assertEqual([r["status"] for r in results], ["Ready", "Failed"])
@@ -40,6 +40,25 @@ class BulkUploadTests(unittest.TestCase):
         combined = combine_compatible([("a", a), ("b", b)])
         self.assertEqual(list(combined.columns), ["Region", "Sales"])
         self.assertEqual(len(combined), 2)
+
+    def test_duplicate_headers_avoid_existing_suffix_collisions(self):
+        headers = make_unique_headers(["Sales", "Sales", "Sales_2", " sales ", ""])
+        self.assertEqual(len(headers), len(set(name.casefold() for name in headers)))
+        self.assertEqual(headers[:3], ["Sales", "Sales_2", "Sales_2_2"])
+
+    def test_combination_aligns_case_and_column_order(self):
+        first = pd.DataFrame({"Region": ["North"], "Sales": [10]})
+        second = pd.DataFrame({"sales": [20], "region": ["South"]})
+        combined = combine_compatible([("first.csv", first), ("second.csv", second)])
+        self.assertEqual(list(combined.columns), ["Region", "Sales"])
+        self.assertEqual(combined["Region"].tolist(), ["North", "South"])
+        self.assertEqual(combined["Sales"].tolist(), [10, 20])
+
+    def test_combination_rejects_duplicate_normalized_headers(self):
+        first = pd.DataFrame({"Region": ["North"], "Sales": [10]})
+        second = pd.DataFrame([["South", "West", 20]], columns=["Region", " region ", "Sales"])
+        with self.assertRaisesRegex(ValueError, "duplicate field names"):
+            combine_compatible([("first.csv", first), ("second.csv", second)])
 
     def test_incompatible_files_are_not_combined(self):
         with self.assertRaises(ValueError):
@@ -61,7 +80,7 @@ class BulkUploadTests(unittest.TestCase):
         ws["A2"].number_format = "$#,##0.00"
         raw = BytesIO()
         wb.save(raw)
-        source = pd.DataFrame({"Sales": ["=HYPERLINK(\"https://example.com\")", "42"]})
+        source = pd.DataFrame({"Sales": ['=HYPERLINK("https://example.com")', "42"]})
         mapping = {"Revenue": "Sales", "Calculated": None}
         output, audit = fill_template(raw.getvalue(), "Data", 1, 2, source, mapping)
         result = load_workbook(BytesIO(output), data_only=False)
