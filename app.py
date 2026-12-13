@@ -663,7 +663,6 @@ html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb=
   background-color: {bg} !important;
   color: {fg} !important;
   border: 1px solid {accent} !important;
-  color-scheme: {{"light" if theme == "Modern Minimal" else "dark"}} !important;
 }}
 html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] *,
 html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] *,
