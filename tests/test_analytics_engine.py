@@ -31,6 +31,14 @@ class AnalyticsEngineTests(unittest.TestCase):
         self.assertIn("mae",r)
         self.assertEqual(len(r["future"]),3)
 
+    def test_forecast_runs_on_shipped_retail_demo(self):
+        demo = pd.read_csv(ROOT / "sample_data" / "retail_sales_sample.csv")
+        result = build_forecast(demo, "Order Date", "Revenue", 3)
+        self.assertTrue(result["available"], result.get("reason"))
+        self.assertEqual(result["frequency"], "MS")
+        self.assertEqual(result["history_periods"], 10)
+        self.assertEqual(len(result["future"]), 3)
+
     def test_forecast_aggregates_irregular_dates_monthly(self):
         data = pd.DataFrame({
             "Order Date": pd.to_datetime([
@@ -47,6 +55,8 @@ class AnalyticsEngineTests(unittest.TestCase):
         self.assertEqual(result["frequency"], "MS")
         self.assertEqual(result["history_periods"], 10)
         self.assertEqual(len(result["future"]), 3)
+        self.assertEqual(result["history"][0], {"period": "2026-01-01", "actual": 210.0})
+        self.assertEqual(result["history"][-1]["actual"], 570.0)
     def test_forecast_does_not_fill_empty_calendar_periods_with_zero(self):
         dates = pd.to_datetime([
             "2026-01-03", "2026-01-21", "2026-02-04", "2026-02-18",

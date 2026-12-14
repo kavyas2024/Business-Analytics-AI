@@ -102,8 +102,9 @@ def build_forecast(df, date_col, metric, periods=3):
     forecast=(fintercept+fslope*future_x).tolist()
     last=series.index[-1]
     future_dates=pd.date_range(last,periods=periods+1,freq=freq)[1:]
+    history=[{"period":d.strftime("%Y-%m-%d"),"actual":float(v)} for d,v in series.items()]
     return {"available":True,"metric":metric,"date":date_col,"frequency":freq,"history_periods":len(values),"frequency_label":"Monthly" if freq=="MS" else "Weekly" if freq=="W-MON" else "Daily",
-            "holdout_periods":len(test),"mae":mae,"naive_mae":naive_mae,
+            "holdout_periods":len(test),"mae":mae,"naive_mae":naive_mae,"history":history,
             "beats_naive":mae<naive_mae,"future":[{"period":d.strftime("%Y-%m-%d"),"forecast":float(v)} for d,v in zip(future_dates,forecast)],
             "warning":"Exploratory linear trend only. It does not model seasonality, causal drivers or external events."}
 

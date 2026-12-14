@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 import re
 import base64
+import hashlib
 from io import BytesIO
 from pptx import Presentation
 from openpyxl import load_workbook
@@ -421,7 +422,7 @@ if uploads:
     intake = profile_uploads(uploads)
     st.markdown("### Bulk intake queue")
     status_rows = [{"File": item["name"], "Status": item["status"], "Rows": item["rows"], "Columns": item["columns"], "Details": item["error"] or "Validated"} for item in intake]
-    st.dataframe(pd.DataFrame(status_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(status_rows), width="stretch", hide_index=True)
     ready = [item for item in intake if item["status"] == "Ready"]
     st.markdown("#### Individual file analytics")
     for item in ready:
@@ -463,6 +464,10 @@ if df.empty:
     st.error("This dataset contains no rows."); st.stop()
 apply_adaptive_atmosphere(df, theme)
 report=analyse_dataset(df,source_name); summary=make_summary(report)
+data_fingerprint = hashlib.sha256(
+    pd.util.hash_pandas_object(df, index=True).values.tobytes()
+).hexdigest()
+preview_dataset_signature = (source_name, tuple(df.shape), tuple(map(str, df.columns)), data_fingerprint)
 st.caption(f"Source: {source_name} · {len(df):,} rows · {len(df.columns):,} columns")
 
 if template_upload is not None:
@@ -491,7 +496,7 @@ if template_upload is not None:
                 if mapped:
                     st.markdown("**Mapping preview**")
                     preview = pd.DataFrame({target: df[source].head(5).reset_index(drop=True) for target, source in mapped.items()})
-                    st.dataframe(preview, use_container_width=True, hide_index=True)
+                    st.dataframe(preview, width="stretch", hide_index=True)
                     st.caption(f"{len(mapped)} of {len(target_names)} template fields mapped · first 5 of {len(df)} source rows shown.")
                 else:
                     st.info("Map at least one source field to a template field to enable export.")
@@ -543,7 +548,7 @@ with overview:
             quality_chart=px.pie(quality,names="Status",values="Count",hole=.72)
             quality_chart.update_traces(textposition="outside",textinfo="percent+label",hovertemplate="%{label}: %{value:,} cells<extra></extra>")
             quality_chart.update_layout(showlegend=False,margin={"l":12,"r":12,"t":24,"b":24},annotations=[{"text":f"{(complete_cells/report['total_cells']):.0%}<br><sup>complete</sup>","x":.5,"y":.5,"showarrow":False,"font":{"size":22,"color":fg}}])
-            st.plotly_chart(render_chart(quality_chart,height=300),use_container_width=True)
+            st.plotly_chart(render_chart(quality_chart,height=300),width="stretch")
         else:
             st.info("Quality composition is unavailable because the dataset contains no cells.")
         st.caption(f"{report['missing']:,} missing cells · {report['duplicates']:,} duplicate rows")
@@ -589,7 +594,7 @@ with universal:
             role_frame = pd.DataFrame(roles)[["field", "role", "dtype", "non_missing", "missing", "unique", "unique_ratio"]].copy()
             role_frame["role"] = role_frame["role"].str.replace("_", " ").str.title()
             role_frame["unique_ratio"] = role_frame["unique_ratio"].map(lambda value: f"{value:.1%}")
-            st.dataframe(role_frame, use_container_width=True, hide_index=True)
+            st.dataframe(role_frame, width="stretch", hide_index=True)
             st.caption("Roles are inferred from data types, cardinality and conservative field-name clues. Review them before relying on automated interpretation.")
         else:
             st.info("No fields are available to classify.")
@@ -604,7 +609,7 @@ with universal:
             )
             role_chart.update_traces(textposition="outside", textinfo="percent+label")
             role_chart.update_layout(showlegend=False)
-            st.plotly_chart(render_chart(role_chart, height=330), use_container_width=True)
+            st.plotly_chart(render_chart(role_chart, height=330), width="stretch")
         else:
             st.info("Role composition will appear when fields are available.")
 
@@ -663,7 +668,7 @@ with universal:
                     chart.update_traces(texttemplate="%{x:.1%}", hovertemplate="%{y}<br>Share: %{x:.1%}<extra></extra>")
                 else:
                     chart.update_traces(texttemplate="%{x:,.3g}", hovertemplate="%{y}<br>Value: %{x:,.3g}<extra></extra>")
-                st.plotly_chart(render_chart(chart, height=max(330, min(620, 42 * len(chart_frame) + 110))), use_container_width=True)
+                st.plotly_chart(render_chart(chart, height=max(330, min(620, 42 * len(chart_frame) + 110))), width="stretch")
                 display_frame = segment_frame.rename(columns={
                     "segment": "Segment",
                     "total": f"Total {measure}",
@@ -672,7 +677,7 @@ with universal:
                     "share_of_total": "Share of total",
                 })
                 display_frame["Share of total"] = display_frame["Share of total"].map(lambda value: f"{value:.1%}" if pd.notna(value) else "Not available")
-                st.dataframe(display_frame, use_container_width=True, hide_index=True)
+                st.dataframe(display_frame, width="stretch", hide_index=True)
             else:
                 st.info("No values are available for the selected comparison.")
             st.caption(segment["warning"])
@@ -700,7 +705,7 @@ with explore:
     start = (int(page) - 1) * row_choice
     page_df = view_df.iloc[start:start + row_choice]
     st.caption(f"Showing {start + 1 if len(view_df) else 0:,}–{min(start + row_choice, len(view_df)):,} of {len(view_df):,} matching rows · {len(df):,} total source rows")
-    st.dataframe(page_df, use_container_width=True, hide_index=True)
+    st.dataframe(page_df, width="stretch", hide_index=True)
     st.download_button("Download filtered results (CSV)", data=view_df.to_csv(index=False).encode("utf-8"), file_name="filtered_data.csv", mime="text/csv", disabled=view_df.empty)
     if report["dates"] and report["numeric"]:
         x=st.selectbox("Date field",report["dates"])
@@ -711,13 +716,13 @@ with explore:
             temp["_date"]=pd.to_datetime(temp["_date"],errors="coerce")
             temp["_value"]=pd.to_numeric(temp["_value"],errors="coerce")
             temp=temp.dropna().sort_values("_date")
-            if not temp.empty: st.plotly_chart(render_chart(px.line(temp,x="_date",y="_value",markers=True,title=f"{y} over time")),use_container_width=True)
+            if not temp.empty: st.plotly_chart(render_chart(px.line(temp,x="_date",y="_value",markers=True,title=f"{y} over time")),width="stretch")
         else:
             st.info("Choose a date field and a different numeric measure to draw a trend chart.")
     if report["categories"] and report["numeric"]:
         x=st.selectbox("Segment field",report["categories"]); y=st.selectbox("Segment measure",report["numeric"],key="segment_measure")
         grouped=df.groupby(x,dropna=False)[y].sum().sort_values(ascending=False).head(20).reset_index()
-        st.plotly_chart(render_chart(px.bar(grouped,x=x,y=y,color=y,title=f"{y} by {x}")),use_container_width=True)
+        st.plotly_chart(render_chart(px.bar(grouped,x=x,y=y,color=y,title=f"{y} by {x}")),width="stretch")
 
 with insights:
     st.subheader("Evidence-linked findings")
@@ -738,7 +743,7 @@ with insights:
         flagged_rows = df.loc[flagged_mask.fillna(False)].copy()
         flagged_rows.insert(0, "Source row index", flagged_rows.index.astype(str))
         st.caption(f"{len(flagged_rows):,} source records meet the statistical flag for {selected_anomaly}. Showing up to 100 records here; download the complete flagged set below.")
-        st.dataframe(flagged_rows.head(100), use_container_width=True, hide_index=True)
+        st.dataframe(flagged_rows.head(100), width="stretch", hide_index=True)
         st.download_button("Download all flagged records (CSV)", data=flagged_rows.to_csv(index=False).encode("utf-8"), file_name=f"flagged_{selected_anomaly}.csv", mime="text/csv", disabled=flagged_rows.empty, key="download_flagged_records")
         st.caption("IQR flags identify unusual values, not errors or causes. Review source context before taking action.")
     else: st.info("No IQR outliers detected in numeric fields with enough variation and observations.")
@@ -757,7 +762,7 @@ with insights:
                     affected = df.loc[df[field].isna()].copy()
                     affected.insert(0, "Source row index", affected.index.astype(str))
                     st.caption(f"{len(affected):,} records have a blank value in {field}.")
-                    st.dataframe(affected.head(100), use_container_width=True, hide_index=True)
+                    st.dataframe(affected.head(100), width="stretch", hide_index=True)
                     st.download_button("Download records with missing values", data=affected.to_csv(index=False).encode("utf-8"), file_name=f"missing_{field}.csv", mime="text/csv", key=f"rec_missing_download_{suggestion_index}", disabled=affected.empty)
                 else:
                     st.info("No missing values remain in this dataset.")
@@ -766,7 +771,7 @@ with insights:
                 duplicate_rows = df.loc[df.duplicated(keep=False)].copy()
                 duplicate_rows.insert(0, "Source row index", duplicate_rows.index.astype(str))
                 st.caption(f"{len(duplicate_rows):,} rows belong to duplicate groups. Each row is shown once; original data is unchanged.")
-                st.dataframe(duplicate_rows.head(100), use_container_width=True, hide_index=True)
+                st.dataframe(duplicate_rows.head(100), width="stretch", hide_index=True)
                 st.download_button("Download duplicate groups", data=duplicate_rows.to_csv(index=False).encode("utf-8"), file_name="duplicate_groups.csv", mime="text/csv", key=f"rec_duplicate_download_{suggestion_index}", disabled=duplicate_rows.empty)
 
             elif "unusual values" in title:
@@ -778,7 +783,7 @@ with insights:
                     flagged = df.loc[((values < detail["lower"]) | (values > detail["upper"])).fillna(False)].copy()
                     flagged.insert(0, "Source row index", flagged.index.astype(str))
                     st.caption(f"{len(flagged):,} records fall outside the 1.5×IQR fence for {field}.")
-                    st.dataframe(flagged.head(100), use_container_width=True, hide_index=True)
+                    st.dataframe(flagged.head(100), width="stretch", hide_index=True)
                     st.download_button("Download flagged records", data=flagged.to_csv(index=False).encode("utf-8"), file_name=f"flagged_{field}.csv", mime="text/csv", key=f"rec_anomaly_download_{suggestion_index}", disabled=flagged.empty)
                     st.caption("An IQR flag is a prompt for review, not proof of an error or exceptional performance.")
                 else:
@@ -795,8 +800,8 @@ with insights:
                         if not trend.empty:
                             trend["_period"] = trend["_date"].dt.to_period("M").dt.to_timestamp()
                             trend = trend.groupby("_period", as_index=False)["_value"].sum()
-                            st.plotly_chart(render_chart(px.line(trend, x="_period", y="_value", markers=True, title=f"{measure_field} by month")), use_container_width=True)
-                            st.dataframe(trend.rename(columns={"_period": "Month", "_value": f"Total {measure_field}"}), use_container_width=True, hide_index=True)
+                            st.plotly_chart(render_chart(px.line(trend, x="_period", y="_value", markers=True, title=f"{measure_field} by month")), width="stretch")
+                            st.dataframe(trend.rename(columns={"_period": "Month", "_value": f"Total {measure_field}"}), width="stretch", hide_index=True)
                             st.caption("Monthly totals are descriptive. Add known business events separately before interpreting changes.")
                         else:
                             st.info("No usable date-and-measure pairs were found for this comparison.")
@@ -812,7 +817,7 @@ with insights:
                     measure = right.selectbox("Measure", report["numeric"], key=f"rec_segment_measure_{suggestion_index}")
                     comparison = build_segment_analysis(df, dimension, measure)
                     if comparison["available"]:
-                        st.dataframe(pd.DataFrame(comparison["segments"]), use_container_width=True, hide_index=True)
+                        st.dataframe(pd.DataFrame(comparison["segments"]), width="stretch", hide_index=True)
                         st.caption(comparison["warning"])
                     else:
                         st.info(comparison["reason"])
@@ -844,19 +849,14 @@ with forecast:
                 m3.metric("Baseline comparison","Trend wins" if result["beats_naive"] else "Naive wins")
                 fc=pd.DataFrame(result["future"])
                 st.caption(f"{result['history_periods']} historical {result['frequency_label'].lower()} periods · {result['holdout_periods']} holdout periods tested · Forecast frequency: {result['frequency_label'].lower()}")
-                st.dataframe(fc,use_container_width=True,hide_index=True)
-                hist=pd.DataFrame({"_date":df[dc].copy(),"_value":df[mc].copy()})
-                hist["_date"]=pd.to_datetime(hist["_date"],errors="coerce")
-                hist["_value"]=pd.to_numeric(hist["_value"],errors="coerce")
-                hist=hist.replace([float("inf"),float("-inf")],pd.NA).dropna().sort_values("_date")
-                hist["_period"]=hist["_date"].dt.to_period("M").dt.to_timestamp() if result["frequency"]=="MS" else hist["_date"]
-                history_plot=hist.groupby("_period",as_index=False)["_value"].sum() if result["frequency"]=="MS" else hist.rename(columns={"_date":"_period"})
-                history_plot=history_plot.rename(columns={"_period":"Period","_value":"Actual"})
+                st.dataframe(fc,width="stretch",hide_index=True)
+                history_plot=pd.DataFrame(result["history"]).rename(columns={"period":"Period","actual":"Actual"})
+                history_plot["Period"]=pd.to_datetime(history_plot["Period"],errors="coerce")
                 future_plot=fc.rename(columns={"period":"Period","forecast":"Forecast"})
                 future_plot["Period"]=pd.to_datetime(future_plot["Period"],errors="coerce")
                 combined=history_plot.merge(future_plot,on="Period",how="outer").sort_values("Period")
                 fig=px.line(combined,x="Period",y=["Actual","Forecast"],markers=True,title=f"{mc} · historical and forecast")
-                st.plotly_chart(render_chart(fig),use_container_width=True)
+                st.plotly_chart(render_chart(fig),width="stretch")
                 st.warning(result["warning"])
             else: st.info(result["reason"])
     else: st.info("Forecasting needs at least one recognised date field and one numeric measure.")
@@ -878,7 +878,7 @@ with calculations:
             try:
                 result = calculate_metric(df, metric_field, operation, None if group_field == "No grouping" else group_field)
                 if isinstance(result, pd.DataFrame):
-                    st.dataframe(result, use_container_width=True, hide_index=True)
+                    st.dataframe(result, width="stretch", hide_index=True)
                 else:
                     st.metric(f"{operation} · {metric_field}", f"{result:,.4f}" if isinstance(result, (int, float)) else str(result))
             except Exception as exc:
@@ -895,7 +895,7 @@ with calculations:
             try:
                 ratio = calculate_ratio(df, numerator, denominator, multiplier, None if ratio_group == "No grouping" else ratio_group)
                 if isinstance(ratio, pd.DataFrame):
-                    st.dataframe(ratio, use_container_width=True, hide_index=True)
+                    st.dataframe(ratio, width="stretch", hide_index=True)
                 else:
                     st.metric("Calculated ratio", f"{ratio:,.4f}" if ratio is not None else "Not available")
                     st.caption("Overall ratio is calculated from the sum of the numerator divided by the sum of the denominator. A zero or missing denominator is reported as unavailable.")
@@ -911,7 +911,7 @@ with calculations:
                 result, preview = formula_preview(df, formula)
                 if isinstance(result, pd.Series):
                     st.success(f"Formula evaluated for {result.notna().sum():,} of {len(result):,} rows.")
-                    st.dataframe(preview, use_container_width=True, hide_index=True)
+                    st.dataframe(preview, width="stretch", hide_index=True)
                     export = result.rename("Calculated result").to_frame().to_csv(index=False).encode("utf-8")
                     st.download_button("Download calculated values (CSV)", data=export, file_name="calculated_values.csv", mime="text/csv")
                 else:
@@ -939,7 +939,7 @@ with three_d:
         else:
             plot_df = df
         fig=px.scatter_3d(plot_df,x=x,y=y,z=z,color=None if colour=="None" else colour,opacity=.8)
-        st.plotly_chart(render_chart(fig, height=650),use_container_width=True)
+        st.plotly_chart(render_chart(fig, height=650),width="stretch")
         st.caption(f"Rotate, zoom and hover to inspect records. Plotted {len(plot_df):,} records; a genuine 3D view requires three numeric dimensions.")
     else: st.info("A genuine 3D scatter plot needs at least three numeric fields. We won't invent dimensions when the data doesn't support them.")
 
@@ -951,15 +951,17 @@ with deck:
         try:
             data=create_pitch_deck(report,summary,df,title,style)
             st.session_state["preview_pitch_deck"]=data
+            st.session_state["preview_pitch_deck_signature"]=(preview_dataset_signature,title,style)
             st.success("Presentation generated. Review the slide preview before downloading.")
         except Exception as exc:
             st.error(f"Unable to generate the pitch deck: {exc}")
-    if st.session_state.get("preview_pitch_deck"):
+    current_deck_signature=(preview_dataset_signature,title,style)
+    if st.session_state.get("preview_pitch_deck") and st.session_state.get("preview_pitch_deck_signature")==current_deck_signature:
         deck_bytes=st.session_state["preview_pitch_deck"]
         try:
             presentation=Presentation(BytesIO(deck_bytes))
             st.markdown("#### Pitch deck preview")
-            st.caption(f"{len(presentation.slides)} slides · Text and content preview")
+            st.caption(f"{len(presentation.slides)} slides · Text and embedded chart preview")
             for slide_index,slide in enumerate(presentation.slides, start=1):
                 slide_text=[shape.text.strip() for shape in slide.shapes if getattr(shape,"has_text_frame",False) and shape.text.strip()]
                 with st.container(border=True):
@@ -967,11 +969,30 @@ with deck:
                     if slide_text:
                         for line in slide_text:
                             st.write(line)
-                    else:
+                    for shape in slide.shapes:
+                        if getattr(shape,"has_chart",False):
+                            chart=shape.chart
+                            try:
+                                categories=[str(category.label) for category in chart.plots[0].categories]
+                                chart_frame=pd.DataFrame({"Category":categories})
+                                for series in chart.series:
+                                    values=list(series.values)
+                                    if len(values)==len(categories):
+                                        chart_frame[str(series.name)]=values
+                                value_columns=[column for column in chart_frame.columns if column!="Category"]
+                                if value_columns:
+                                    st.plotly_chart(render_chart(px.bar(chart_frame,x="Category",y=value_columns,title="Embedded slide chart")),width="stretch")
+                                else:
+                                    st.info("This slide contains an embedded chart; its source values are unavailable for an inline preview.")
+                            except Exception:
+                                st.info("This slide contains an embedded chart that could not be rendered inline.")
+                    if not slide_text and not any(getattr(shape,"has_chart",False) for shape in slide.shapes):
                         st.caption("Visual slide content")
             st.download_button("Download editable PowerPoint",data=deck_bytes,file_name="business_analytics_ai_insights.pptx",mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",key="download_pitch_deck")
         except Exception as exc:
             st.error(f"Unable to create the slide preview: {exc}")
+    elif st.session_state.get("preview_pitch_deck"):
+        st.info("The current dataset or deck settings changed. Generate the presentation again to refresh its preview and download.")
 
 with pdf_report:
     st.subheader("Generate a decision-ready PDF report")
@@ -982,10 +1003,12 @@ with pdf_report:
         try:
             st.session_state["preview_pdf_report"] = create_pdf_report(report, summary, source_name, pdf_title, pdf_style)
             st.session_state["preview_pdf_report_title"] = pdf_title
+            st.session_state["preview_pdf_report_signature"]=(preview_dataset_signature,pdf_title,pdf_style)
             st.success("PDF report generated. Preview it below before downloading.")
         except Exception as exc:
             st.error(f"Unable to generate the PDF report: {exc}")
-    if st.session_state.get("preview_pdf_report"):
+    current_pdf_signature=(preview_dataset_signature,pdf_title,pdf_style)
+    if st.session_state.get("preview_pdf_report") and st.session_state.get("preview_pdf_report_signature")==current_pdf_signature:
         pdf_bytes = st.session_state["preview_pdf_report"]
         safe_title = re.sub(r"[^A-Za-z0-9_-]+", "_", st.session_state.get("preview_pdf_report_title", pdf_title).strip()).strip("_-") or "business_analytics_ai_report"
         st.markdown("#### PDF report preview")
@@ -1010,7 +1033,7 @@ with pdf_report:
         preview_kpis = report.get("kpis") or []
         if preview_kpis:
             st.markdown("**Detected business measures**")
-            st.dataframe(pd.DataFrame(preview_kpis).head(10), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(preview_kpis).head(10), width="stretch", hide_index=True)
 
         preview_stats = report.get("stats") or {}
         if preview_stats:
@@ -1020,7 +1043,7 @@ with pdf_report:
                 if isinstance(values, dict):
                     stats_rows.append({"Measure": field, "Total": values.get("sum"), "Average": values.get("mean")})
             if stats_rows:
-                st.dataframe(pd.DataFrame(stats_rows).head(10), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(stats_rows).head(10), width="stretch", hide_index=True)
 
         preview_facts = report.get("facts") or []
         with st.container(border=True):
@@ -1034,7 +1057,7 @@ with pdf_report:
         preview_anomalies = report.get("anomalies") or []
         st.markdown("**Statistical review flags**")
         if preview_anomalies:
-            st.dataframe(pd.DataFrame(preview_anomalies).head(12), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(preview_anomalies).head(12), width="stretch", hide_index=True)
         else:
             st.info("No eligible IQR outlier flags were detected.")
 
@@ -1057,6 +1080,8 @@ with pdf_report:
             mime="application/pdf",
             key="download_pdf_report",
         )
+    elif st.session_state.get("preview_pdf_report"):
+        st.info("The current dataset or PDF settings changed. Generate the report again to refresh its preview and download.")
 
 
 
@@ -1094,7 +1119,7 @@ with excel_report:
                 preview_chart = px.pie(preview, names=dashboard_dimension, values=preview_measure, title=chart_title)
             else:
                 preview_chart = px.bar(preview, x=dashboard_dimension, y=preview_measure, title=chart_title)
-            st.plotly_chart(render_chart(preview_chart), use_container_width=True)
+            st.plotly_chart(render_chart(preview_chart), width="stretch")
             dashboard_config = {"dimension": dashboard_dimension, "measure": None if dashboard_measure == "Record count" else dashboard_measure, "aggregation": dashboard_aggregation, "chart_type": dashboard_chart_type}
         else:
             st.info("No valid values are available for this dashboard selection.")
@@ -1104,10 +1129,12 @@ with excel_report:
         try:
             st.session_state["preview_excel_report"] = create_excel_report(report, summary, source_name, df, excel_title, excel_style, include_raw_data, dashboard_config)
             st.session_state["preview_excel_report_title"] = excel_title
+            st.session_state["preview_excel_report_signature"]=(preview_dataset_signature,excel_title,excel_style,include_raw_data,tuple(sorted((dashboard_config or {}).items())))
             st.success("Excel analytics workbook generated. Review the worksheet preview below before downloading.")
         except Exception as exc:
             st.error(f"Unable to generate the Excel report: {exc}")
-    if st.session_state.get("preview_excel_report"):
+    current_excel_signature=(preview_dataset_signature,excel_title,excel_style,include_raw_data,tuple(sorted((dashboard_config or {}).items())))
+    if st.session_state.get("preview_excel_report") and st.session_state.get("preview_excel_report_signature")==current_excel_signature:
         excel_bytes = st.session_state["preview_excel_report"]
         safe_excel_title = re.sub(r"[^A-Za-z0-9_-]+", "_", st.session_state.get("preview_excel_report_title", excel_title).strip()).strip("_-") or "business_analytics_ai_report"
         try:
@@ -1143,7 +1170,7 @@ with excel_report:
                         guide_rows.append({"Worksheet": sheet_name, "Contents": description})
                 if guide_rows:
                     st.markdown("**Workbook contents**")
-                    st.dataframe(pd.DataFrame(guide_rows), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.DataFrame(guide_rows), width="stretch", hide_index=True)
                 chart_data = []
                 for row in range(2, min(preview_ws.max_row, 11) + 1):
                     label, value = preview_ws.cell(row, 8).value, preview_ws.cell(row, 9).value
@@ -1151,7 +1178,38 @@ with excel_report:
                         chart_data.append({"Measure": label, "Total": value})
                 if chart_data:
                     st.markdown("**Detected KPI totals**")
-                    st.dataframe(pd.DataFrame(chart_data), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.DataFrame(chart_data), width="stretch", hide_index=True)
+            elif preview_sheet == "Interactive Dashboard":
+                st.markdown(f"### {preview_ws['A1'].value or 'Interactive Analytics Dashboard'}")
+                metadata = []
+                for row in range(3, 7):
+                    label, value = preview_ws.cell(row, 1).value, preview_ws.cell(row, 2).value
+                    if label is not None:
+                        metadata.append({"Setting": str(label), "Value": "" if value is None else str(value)})
+                if metadata:
+                    st.dataframe(pd.DataFrame(metadata), width="stretch", hide_index=True)
+                categories, values = [], []
+                for row in range(9, min(preview_ws.max_row, 33) + 1):
+                    category, value = preview_ws.cell(row, 1).value, preview_ws.cell(row, 2).value
+                    if category is not None and isinstance(value, (int, float)):
+                        categories.append(str(category))
+                        values.append(float(value))
+                if categories:
+                    dimension = str(preview_ws["B3"].value or "Category")
+                    measure = str(preview_ws["B4"].value or "Value")
+                    chart_type = str(preview_ws["B6"].value or "Bar")
+                    chart_frame = pd.DataFrame({dimension: categories, measure: values})
+                    if chart_type == "Pie":
+                        dashboard_chart = px.pie(chart_frame, names=dimension, values=measure, title=f"{measure} by {dimension}")
+                    elif chart_type == "Line":
+                        dashboard_chart = px.line(chart_frame, x=dimension, y=measure, markers=True, title=f"{measure} by {dimension}")
+                    else:
+                        dashboard_chart = px.bar(chart_frame, x=dimension, y=measure, title=f"{measure} by {dimension}")
+                    st.plotly_chart(render_chart(dashboard_chart), width="stretch")
+                    st.markdown("**Chart source values**")
+                    st.dataframe(chart_frame, width="stretch", hide_index=True)
+                else:
+                    st.info("No populated chart values are available for this dashboard selection.")
             else:
                 raw_rows = list(preview_ws.iter_rows(min_row=1, max_row=min(preview_ws.max_row, 26),
                                                      max_col=min(preview_ws.max_column, 18), values_only=True))
@@ -1167,9 +1225,9 @@ with excel_report:
                     body = cleaned_rows[1:]
                     if body:
                         preview_frame = pd.DataFrame(body, columns=headers)
-                        st.dataframe(preview_frame, use_container_width=True, hide_index=True)
+                        st.dataframe(preview_frame, width="stretch", hide_index=True)
                     else:
-                        st.dataframe(pd.DataFrame([headers]), use_container_width=True, hide_index=True)
+                        st.dataframe(pd.DataFrame([headers]), width="stretch", hide_index=True)
                     st.caption(f"Showing up to 25 non-empty rows from '{preview_sheet}'. Full data, formulas and editable charts remain in the downloaded workbook.")
                 else:
                     st.info("This worksheet has no populated cells to preview.")
@@ -1183,4 +1241,6 @@ with excel_report:
             )
         except Exception as exc:
             st.error(f"Unable to display the Excel workbook preview: {exc}")
+    elif st.session_state.get("preview_excel_report"):
+        st.info("The current dataset or workbook settings changed. Generate the report again to refresh its preview and download.")
 
