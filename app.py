@@ -196,20 +196,22 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
   .welcome-card,.stButton>button,.stDownloadButton>button{{transition:none!important}}
   .stApp:after,.orbit{{animation:none!important}}
 }}
-/* Accessible text contrast across the workspace and accent-filled controls. */
-:root{{--app-fg:{fg};--on-accent-text:{accent_text}}}
-.stApp,.stApp p,.stApp li,.stApp label,.stApp small,.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricLabel"],.stApp [data-testid="stCaptionContainer"],.stApp [data-testid="stExpander"] summary,.stApp input,.stApp textarea,.stApp [role="option"],.stApp [role="listbox"]{{color:var(--app-fg)!important}}
-.stApp input::placeholder,.stApp textarea::placeholder{{color:var(--app-fg)!important;opacity:.68}}
-.stButton>button,.stDownloadButton>button{{color:var(--on-accent-text)!important}}
-.hero h1,.hero p,.welcome-heading,.welcome-lede,.welcome-title,.welcome-copy,.dashboard-heading,.dashboard-subtitle,.core-mark{{color:var(--app-fg)}}
 
-/* Contrast-first rules: normal content follows the active theme foreground.
-   Only accent-filled buttons use the calculated accent foreground. */
-.stApp,
-.stApp p,
-.stApp li,
-.stApp label,
-.stApp small,
+/* Single source of truth for theme-aware component surfaces and typography. */
+:root {{
+  color-scheme: ${theme === "Modern Minimal" ? "light" : "dark"};
+  --app-bg: {bg};
+  --app-fg: {fg};
+  --app-accent: {accent};
+  --app-accent-2: {accent2};
+  --app-on-accent: {accent_text};
+  --app-surface: {theme === "Modern Minimal" ? "#FFFFFF" : theme === "Luxury Professional" ? "#191A1D" : "#11182A"};
+  --app-surface-raised: {theme === "Modern Minimal" ? "#E9EDF5" : theme === "Luxury Professional" ? "#242528" : "#192238"};
+  --app-border: {accent}66;
+}}
+html, body, .stApp {{ color: var(--app-fg); }}
+.stApp {{ color-scheme: ${theme === "Modern Minimal" ? "light" : "dark"}; }}
+.stApp p, .stApp li, .stApp label, .stApp small,
 .stApp [data-testid="stMarkdownContainer"] *,
 .stApp [data-testid="stCaptionContainer"] *,
 .stApp [data-testid="stMetric"] *,
@@ -217,607 +219,192 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 .stApp [data-testid="stAlert"] *,
 .stApp [data-testid="stNotification"] *,
 .stApp [data-testid="stStatusWidget"] *,
-.stApp [data-testid="stTabs"] button,
 .stApp [data-testid="stRadio"] label,
 .stApp [data-testid="stCheckbox"] label,
 .stApp [data-testid="stToggle"] label,
-.stApp [data-testid="stSlider"] *,
-.stApp [data-testid="stSelectbox"] *,
-.stApp [data-testid="stMultiSelect"] *,
-.stApp [data-testid="stTextInput"] *,
-.stApp [data-testid="stNumberInput"] *,
-.stApp [data-testid="stTextArea"] *,
-.stApp [data-testid="stDateInput"] *,
-.stApp [data-testid="stFileUploader"] *,
-.stApp [data-testid="stDataFrame"] *,
-.stApp [data-testid="stTable"] * {{
-    color: var(--app-fg) !important;
+.stApp [data-testid="stSlider"] label,
+.stApp [data-testid="stDateInput"] label {{
+  color: var(--app-fg) !important;
 }}
-.stButton>button,
-.stDownloadButton>button {{
-    color: var(--on-accent-text) !important;
+.stApp input, .stApp textarea,
+.stApp [data-baseweb="input"] input,
+.stApp [data-baseweb="textarea"] textarea {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
+  caret-color: var(--app-fg) !important;
+  background-color: var(--app-surface) !important;
+  border-color: var(--app-border) !important;
 }}
-.stApp input,
-.stApp textarea,
-.stApp [role="combobox"],
+.stApp input::placeholder, .stApp textarea::placeholder {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
+  opacity: .62 !important;
+}}
+/* BaseWeb select control: explicitly theme the control, value, input and arrow. */
+.stApp [data-testid="stSelectbox"] [data-baseweb="select"],
+.stApp [data-testid="stMultiSelect"] [data-baseweb="select"],
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"],
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] {{
+  background: var(--app-surface) !important;
+  background-color: var(--app-surface) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 12px !important;
+}}
+.stApp [data-baseweb="select"] > div,
+.stApp [data-baseweb="select"] > div > div,
+[data-testid="stSidebar"] [data-baseweb="select"] > div,
+[data-testid="stSidebar"] [data-baseweb="select"] > div > div {{
+  background: transparent !important;
+  background-color: transparent !important;
+}}
 .stApp [data-baseweb="select"] *,
-.stApp [data-baseweb="input"] *,
-.stApp [data-baseweb="textarea"] * {{
-    color: var(--app-fg) !important;
-    -webkit-text-fill-color: var(--app-fg) !important;
-}}
-.stApp input::placeholder,
-.stApp textarea::placeholder {{
-    color: var(--app-fg) !important;
-    -webkit-text-fill-color: var(--app-fg) !important;
-    opacity: .68 !important;
-}}
-.stApp [data-testid="stAlert"],
-.stApp [data-testid="stNotification"] {{
-    background-color: color-mix(in srgb, {bg} 88%, {accent} 12%) !important;
-}}
-/* Strong theme foreground for app content and the sidebar, including nested labels. */
-.stApp, [data-testid="stSidebar"] {{ color: var(--app-fg) !important; }}
-.stApp [data-testid="stMarkdownContainer"] *,
-.stApp [data-testid="stCaptionContainer"] *,
-[data-testid="stSidebar"] *,
-.stApp [data-testid="stMetric"] *,
-.stApp [data-testid="stFileUploader"] *,
-.stApp [data-testid="stSelectbox"] *,
-.stApp [data-testid="stMultiSelect"] *,
-.stApp [data-testid="stTabs"] button,
-.stApp [data-testid="stRadio"] label,
-.stApp [data-testid="stCheckbox"] label {{
-    color: var(--app-fg) !important;
-    -webkit-text-fill-color: var(--app-fg) !important;
-}}
-.workspace-header {{ padding: 8px 0 18px; margin-bottom: 18px; border-bottom: 1px solid {accent}55; }}
-.workspace-eyebrow {{ color: {accent} !important; font-size: .72rem; font-weight: 800; letter-spacing: .16em; margin-bottom: 8px; }}
-.workspace-header h1 {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1.12; margin: 0 0 8px; }}
-.workspace-header p {{ color: {fg} !important; -webkit-text-fill-color: {fg} !important; opacity: .82; margin: 0; }}
-/* Force the selected theme colours on BaseWeb select controls, not just their wrapper. */
-.stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-.stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
-[data-testid="stSidebar"] [data-baseweb="select"] > div {{
-  background-color: {bg} !important;
-  border: 1px solid {accent}88 !important;
-  color: {fg} !important;
-}}
-.stApp [data-testid="stSelectbox"] [data-baseweb="select"] *,
-.stApp [data-testid="stMultiSelect"] [data-baseweb="select"] *,
 [data-testid="stSidebar"] [data-baseweb="select"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
+  opacity: 1 !important;
 }}
-.stApp [data-testid="stSelectbox"] [data-baseweb="select"] svg,
+.stApp [data-baseweb="select"] svg,
 [data-testid="stSidebar"] [data-baseweb="select"] svg {{
-  fill: {fg} !important;
-  color: {fg} !important;
+  fill: var(--app-fg) !important;
+  color: var(--app-fg) !important;
 }}
-.stApp [data-baseweb="popover"],
-.stApp [data-baseweb="menu"],
-.stApp [role="listbox"] {{
-  background-color: {bg} !important;
-  border-color: {accent}66 !important;
-}}
-.stApp [data-baseweb="popover"] *,
-.stApp [data-baseweb="menu"] *,
-.stApp [role="listbox"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-/* Theme-aware sidebar controls: readable in both light and dark identities. */
-[data-testid="stSidebar"] [data-testid="stFileUploader"] section,
-[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] {{
-  background: color-mix(in srgb, {bg} 90%, {accent} 10%) !important;
-  border: 1px solid {accent}66 !important;
-  border-radius: 14px !important;
-}}
-[data-testid="stSidebar"] [data-testid="stFileUploader"] section *,
-[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] *,
-[data-testid="stSidebar"] [data-testid="stFileUploader"] small,
-[data-testid="stSidebar"] [data-testid="stFileUploader"] span,
-[data-testid="stSidebar"] [data-testid="stFileUploader"] p {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-[data-testid="stSidebar"] [data-testid="stFileUploader"] button {{
-  background: {accent} !important;
-  border: 1px solid {accent} !important;
-  color: {accent_text} !important;
-  -webkit-text-fill-color: {accent_text} !important;
-}}
-[data-testid="stSidebar"] [data-testid="stFileUploader"] button * {{
-  color: {accent_text} !important;
-  -webkit-text-fill-color: {accent_text} !important;
-}}
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-[data-testid="stSidebar"] [data-baseweb="popover"],
-[data-testid="stSidebar"] [data-baseweb="menu"] {{
-  background: color-mix(in srgb, {bg} 94%, {accent} 6%) !important;
-  border-color: {accent}66 !important;
-}}
-[data-testid="stSidebar"] [data-testid="stSelectbox"] *,
-[data-testid="stSidebar"] [data-baseweb="popover"] *,
-[data-testid="stSidebar"] [data-baseweb="menu"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-[data-testid="stSidebar"] [data-testid="stSelectbox"] svg {{ fill: {fg} !important; }}
-/* Light-theme notice and select surfaces must never inherit Streamlit dark defaults. */
-.stApp [data-testid="stAlert"],
-.stApp [data-testid="stNotification"],
-.stApp [data-baseweb="notification"],
-.stApp .stAlert {{
-  background: color-mix(in srgb, {bg} 94%, {accent} 6%) !important;
-  border: 1px solid {accent}66 !important;
-  color: {fg} !important;
-}}
-.stApp [data-testid="stAlert"] *,
-.stApp [data-testid="stNotification"] *,
-.stApp [data-baseweb="notification"] *,
-.stApp .stAlert * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-.stApp [data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
-[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
-  background-color: {bg} !important;
-  border: 1px solid {accent}88 !important;
-  color: {fg} !important;
-}}
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] *,
-.stApp [data-testid="stMultiSelect"] div[data-baseweb="select"] *,
-[data-testid="stSidebar"] div[data-baseweb="select"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] svg,
-[data-testid="stSidebar"] div[data-baseweb="select"] svg {{
-  fill: {fg} !important;
-  color: {fg} !important;
-}}
-/* Analytics product visual: abstract chartwork, no fabricated business figures. */
-.analytics-hero {{
-  position:relative; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr); gap:clamp(24px,4vw,54px);
-  align-items:center; overflow:hidden; padding:clamp(26px,4vw,52px); margin:8px 0 18px;
-  border:1px solid {accent}55; border-radius:26px;
-  background:radial-gradient(ellipse at 82% 18%,{accent}25,transparent 42%),linear-gradient(120deg,{bg}F5 0%,{bg}E8 58%,{accent}16 100%);
-  box-shadow:0 22px 65px {accent}14, inset 0 1px 0 #FFFFFF18;
-}}
-.analytics-hero:before {{ content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient({accent}28 1px,transparent 1px),linear-gradient(90deg,{accent}28 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(110deg,transparent 12%,black 100%); }}
-.analytics-hero-copy,.analytics-visual {{ position:relative;z-index:1;min-width:0; }}
-.analytics-hero .workspace-eyebrow {{ color:{accent}!important;font-size:.7rem;font-weight:850;letter-spacing:.17em;margin-bottom:18px; }}
-.hero-chip {{ display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid {accent}66;border-radius:999px;background:{accent}14;color:{fg};font-size:.68rem;font-weight:800;letter-spacing:.12em;margin-bottom:12px; }}
-.pulse-dot {{ width:7px;height:7px;border-radius:50%;background:{accent2};box-shadow:0 0 12px {accent2}; }}
-.analytics-hero h1 {{ color:{fg}!important;-webkit-text-fill-color:{fg}!important;font-size:clamp(2.15rem,4.4vw,4rem);font-weight:850;letter-spacing:-.055em;line-height:1.02;margin:0 0 16px;max-width:650px; }}
-.analytics-hero h1 span {{ background:linear-gradient(90deg,{accent},{accent2});background-clip:text;-webkit-background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important; }}
-.analytics-hero-copy>p {{ color:{fg}!important;font-size:1.02rem;line-height:1.7;max-width:590px;opacity:.82;margin:0; }}
-.hero-capabilities {{ display:flex;flex-wrap:wrap;gap:8px;margin-top:22px; }}
-.hero-capabilities span {{ border:1px solid {accent}55;background:{accent}12;color:{fg};border-radius:999px;padding:8px 11px;font-size:.73rem;font-weight:700; }}
-.analytics-visual {{ border:1px solid {accent}66;border-radius:20px;padding:17px;background:linear-gradient(145deg,{bg}E8,{accent}16);box-shadow:0 18px 48px {accent}18,inset 0 1px 0 #FFFFFF20;transform:perspective(900px) rotateY(-4deg); }}
-.visual-topline,.chart-label,.visual-footer {{ display:flex;justify-content:space-between;align-items:center;gap:8px;color:{fg};font-size:.62rem;font-weight:850;letter-spacing:.12em; }}
-.live-mark {{ color:{accent2};font-size:.58rem; }}
-.visual-metrics {{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 12px; }}
-.visual-metric {{ min-height:66px;border:1px solid {accent}44;border-radius:11px;padding:10px;background:{bg}A8;display:flex;flex-direction:column;justify-content:space-between; }}
-.visual-metric small {{ color:{fg};opacity:.68;font-size:.52rem;font-weight:800;letter-spacing:.09em; }}
-.visual-metric b {{ color:{accent};font-size:1.3rem;line-height:1; }}
-.visual-metric i {{ display:block;width:72%;height:3px;border-radius:9px;background:linear-gradient(90deg,{accent},{accent2});opacity:.72; }}
-.visual-chart {{ border:1px solid {accent}38;border-radius:12px;padding:11px 11px 8px;background:{bg}A8; }}
-.chart-label {{ font-size:.55rem;opacity:.72;margin-bottom:4px; }}
-.visual-chart svg {{ width:100%;height:auto;display:block;overflow:visible; }}
-.chart-grid {{ stroke:{accent}35;stroke-width:1;stroke-dasharray:3 5;fill:none; }}
-.chart-line {{ stroke:{accent};stroke-width:3.5;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 5px {accent}88); }}
-.chart-point {{ fill:{accent2};stroke:{bg};stroke-width:3; }}
-.chart-bars {{ display:flex;align-items:flex-end;gap:5px;height:25px;padding:0 3px;opacity:.72; }}
-.chart-bars i {{ flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,{accent2},{accent}55);height:var(--h,55%); }}
-.chart-bars i:nth-child(3n) {{ height:85%; }}.chart-bars i:nth-child(3n + 1) {{ height:45%; }}.chart-bars i:nth-child(3n + 2) {{ height:68%; }}
-.visual-footer {{ justify-content:center;gap:12px;margin-top:13px;font-size:.58rem; }}.visual-footer b {{ color:{accent};font-size:.9rem; }}
-.workflow-strip {{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px; }}
-.workflow-strip>div {{ display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:13px 15px;border:1px solid {accent}38;border-radius:14px;background:linear-gradient(130deg,{accent}10,{bg}B8); }}
-.workflow-strip>div>span {{ grid-row:span 2;color:{accent};font-size:.72rem;font-weight:900;letter-spacing:.08em; }}
-.workflow-strip b {{ color:{fg};font-size:.85rem; }}.workflow-strip small {{ color:{fg};opacity:.68;font-size:.7rem; }}
-.upload-guidance {{ padding:15px 18px;border:1px solid {accent}55;border-radius:14px;background:linear-gradient(100deg,{accent}18,{bg}D9);color:{fg};font-weight:600; }}
-@media(max-width:850px) {{ .analytics-hero {{ grid-template-columns:1fr; }}.analytics-visual {{ transform:none; }}.workflow-strip {{ grid-template-columns:1fr; }} }}
-@media(max-width:560px) {{ .analytics-hero {{ padding:22px 18px;border-radius:18px; }}.visual-metrics {{ gap:6px; }}.visual-metric {{ padding:8px; }}.hero-capabilities span {{ font-size:.67rem; }} }}
-/* Definitive theme-aware styling for Streamlit BaseWeb selectbox (including sidebar). */
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [role="combobox"],
-.stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  border: 1px solid {accent} !important;
-  border-radius: 10px !important;
-  color: {fg} !important;
-  box-shadow: none !important;
-}}
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] span,
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] div,
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] input,
-[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] svg {{
-  color: {fg} !important;
-  fill: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-body [data-baseweb="popover"], body [data-baseweb="menu"], body [role="listbox"] {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  border: 1px solid {accent} !important;
-}}
-body [data-baseweb="popover"] *, body [data-baseweb="menu"] *, body [role="listbox"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-body [role="option"]:hover, body [role="option"][aria-selected="true"] {{
-  background: {accent}22 !important;
-  color: {fg} !important;
-}}
-/* Give the landing canvas a deliberate data-product atmosphere without hiding content. */
-.stApp {{
-  background:
-    radial-gradient(ellipse at 86% 8%, {accent}20 0%, transparent 34%),
-    radial-gradient(ellipse at 4% 42%, {accent2}12 0%, transparent 32%),
-    linear-gradient(145deg, {bg} 0%, color-mix(in srgb, {bg} 92%, {accent} 8%) 100%) !important;
-}}
-.analytics-hero {{
-  min-height: 350px;
-  background:
-    radial-gradient(circle at 78% 20%, {accent2}24 0%, transparent 28%),
-    radial-gradient(ellipse at 94% 86%, {accent}28 0%, transparent 42%),
-    linear-gradient(118deg, {bg} 0%, color-mix(in srgb, {bg} 86%, {accent} 14%) 100%) !important;
-  border: 1px solid {accent}70 !important;
-  box-shadow: 0 24px 70px {accent}18, inset 0 1px 0 #FFFFFF20 !important;
-}}
-.analytics-visual {{
-  background: linear-gradient(145deg, color-mix(in srgb, {bg} 82%, {accent} 18%), {bg}) !important;
-  backdrop-filter: blur(14px);
-}}
-[data-testid="stSidebar"] {{ border-right: 1px solid {accent}44; }}
-[data-testid="stSidebar"] [data-testid="stFileUploader"] section,
-[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] {{
-  background: color-mix(in srgb, {bg} 92%, {accent} 8%) !important;
-  border: 1px solid {accent}66 !important;
-}}
-[data-testid="stSidebar"] [data-testid="stFileUploader"] section *,
-[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-/* Distinctive floating command navigation instead of the default Streamlit tab strip. */
-div[data-testid="stTabs"] {{ margin-top: 1.25rem; }}
-div[data-testid="stTabs"] div[role="tablist"] {{
-  display:flex !important; align-items:center; gap:.48rem !important;
-  padding:.62rem !important; margin:.35rem 0 1.25rem !important;
-  border:1px solid {accent}55 !important; border-radius:18px !important;
-  background:linear-gradient(110deg,{bg}F2 0%,color-mix(in srgb,{bg} 88%,{accent} 12%) 100%) !important;
-  box-shadow:0 10px 30px {accent}12,inset 0 1px 0 #FFFFFF18 !important;
-  overflow-x:auto !important; overflow-y:hidden !important; scrollbar-width:thin;
-}}
-div[data-testid="stTabs"] button[role="tab"] {{
-  flex:0 0 auto !important; min-height:2.65rem !important;
-  padding:.62rem .95rem !important; border:1px solid transparent !important;
-  border-radius:12px !important; background:transparent !important;
-  color:{fg} !important; font-size:.82rem !important; font-weight:650 !important;
-  letter-spacing:.005em !important; transition:all .18s ease !important;
-}}
-div[data-testid="stTabs"] button[role="tab"]:hover {{
-  background:{accent}18 !important; border-color:{accent}55 !important;
-  color:{fg} !important; transform:translateY(-1px);
-}}
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
-  background:linear-gradient(135deg,{accent},{accent2}) !important;
-  border:1px solid {accent} !important; color:{accent_text} !important;
-  box-shadow:0 5px 16px {accent}38 !important; font-weight:800 !important;
-}}
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {{
-  color:{accent_text} !important; -webkit-text-fill-color:{accent_text} !important;
-}}
-div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {{ display:none !important; }}
-div[data-testid="stTabs"] [data-baseweb="tab-border"] {{ display:none !important; }}
-@media(max-width:760px) {{
-  div[data-testid="stTabs"] div[role="tablist"] {{ border-radius:14px !important; padding:.45rem !important; gap:.35rem !important; }}
-  div[data-testid="stTabs"] button[role="tab"] {{ font-size:.76rem !important; min-height:2.45rem !important; padding:.5rem .72rem !important; }}
-}}
-/* Increase breathing room between each navigation pill. */
-div[data-testid="stTabs"] div[role="tablist"] {{
-  gap: .8rem !important;
-  padding: .8rem 1rem !important;
-}}
-div[data-testid="stTabs"] button[role="tab"] {{
-  margin: 0 .12rem !important;
-  padding: .72rem 1.15rem !important;
-}}
-@media(max-width:760px) {{
-  div[data-testid="stTabs"] div[role="tablist"] {{ gap: .55rem !important; padding: .65rem !important; }}
-  div[data-testid="stTabs"] button[role="tab"] {{ padding: .62rem .9rem !important; }}
-}}
-/* Fix opened dropdown menus: Streamlit renders these in a portal outside the app root. */
+/* Select menus render in a portal under body, outside .stApp. */
 body [data-baseweb="popover"],
 body [data-baseweb="popover"] > div,
 body [data-baseweb="menu"],
 body [data-testid="stSelectboxVirtualDropdown"],
 body [data-testid="stMultiSelectVirtualDropdown"],
 body [role="listbox"] {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  color: {fg} !important;
-  border: 1px solid {accent} !important;
+  background: var(--app-surface) !important;
+  background-color: var(--app-surface) !important;
+  color: var(--app-fg) !important;
+  border: 1px solid var(--app-border) !important;
   box-shadow: 0 14px 36px rgba(0,0,0,.24) !important;
 }}
 body [data-baseweb="popover"] *,
 body [data-baseweb="menu"] *,
-body [data-testid="stSelectboxVirtualDropdown"] *,
-body [data-testid="stMultiSelectVirtualDropdown"] *,
 body [role="listbox"] *,
-body [role="option"] {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-}}
-body [role="option"] {{
-  background-color: {bg} !important;
+body [role="option"],
+body [data-testid="stSelectboxVirtualDropdown"] *,
+body [data-testid="stMultiSelectVirtualDropdown"] * {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
   opacity: 1 !important;
 }}
+body [role="option"] {{ background: var(--app-surface) !important; }}
 body [role="option"]:hover,
 body [role="option"][aria-selected="true"],
 body [role="option"][data-highlighted="true"] {{
-  background: {accent} !important;
-  color: {accent_text} !important;
-  -webkit-text-fill-color: {accent_text} !important;
+  background: var(--app-accent) !important;
+  color: var(--app-on-accent) !important;
+  -webkit-text-fill-color: var(--app-on-accent) !important;
 }}
-body [data-baseweb="popover"] input,
-body [data-baseweb="popover"] [role="combobox"] {{
-  background: {bg} !important;
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
+/* Upload drop zone and uploaded-file chips. */
+.stApp [data-testid="stFileUploaderDropzone"],
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {{
+  background: var(--app-surface-raised) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 14px !important;
 }}
-body [data-baseweb="popover"] svg {{ fill: {fg} !important; color: {fg} !important; }}
-/* Final high-specificity fix for selected dataset dropdowns in the main workspace and sidebar. */
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"],
-.stApp div[data-testid="stMultiSelect"] div[data-baseweb="select"],
-[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  color: {fg} !important;
-  border-color: {accent} !important;
+.stApp [data-testid="stFileUploaderDropzone"] *,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] * {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
 }}
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-.stApp div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
-[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  color: {fg} !important;
-  border-color: {accent} !important;
+body [data-testid="stFileUploaderFile"] {{
+  background: var(--app-surface) !important;
+  background-color: var(--app-surface) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 10px !important;
+  color: var(--app-fg) !important;
 }}
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] input,
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] [role="combobox"],
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] svg,
-[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
-[data-testid="stSidebar"] div[data-testid="stSelectbox"] div[data-baseweb="select"] [role="combobox"] {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  fill: {fg} !important;
+body [data-testid="stFileUploaderFile"] *,
+body [data-testid="stFileUploaderFile"] span,
+body [data-testid="stFileUploaderFile"] p {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
   opacity: 1 !important;
 }}
-/* Dropdown popup is mounted outside the main app tree; keep options readable too. */
-body div[data-baseweb="popover"] div[role="listbox"],
-body div[data-baseweb="popover"] ul,
-body div[data-baseweb="menu"] {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  border: 1px solid {accent} !important;
+body [data-testid="stFileUploaderFile"] button {{
+  color: var(--app-fg) !important;
+  background: transparent !important;
+  border: 0 !important;
 }}
-body div[data-baseweb="popover"] [role="option"],
-body div[data-baseweb="popover"] [role="option"] span,
-body div[data-baseweb="menu"] *,
-body div[data-baseweb="popover"] [role="listbox"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: 1 !important;
+body [data-testid="stFileUploaderFile"] svg {{
+  color: var(--app-fg) !important;
+  fill: var(--app-fg) !important;
 }}
-body div[data-baseweb="popover"] [role="option"]:hover,
-body div[data-baseweb="popover"] [role="option"][aria-selected="true"] {{
-  background: {accent} !important;
-  color: {accent_text} !important;
-  -webkit-text-fill-color: {accent_text} !important;
-}}
-
-/* Uploaded-file chip: style the selected file row separately from the drop zone. */
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div,
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stMarkdownContainer"] {{
-  background: color-mix(in srgb, {bg} 92%, {accent} 8%) !important;
-  background-color: color-mix(in srgb, {bg} 92%, {accent} 8%) !important;
-  border: 1px solid {accent}88 !important;
+/* Accent actions use a computed foreground; neutral controls keep the theme foreground. */
+.stButton > button, .stDownloadButton > button {{
+  color: var(--app-on-accent) !important;
+  -webkit-text-fill-color: var(--app-on-accent) !important;
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-2)) !important;
+  border: 1px solid var(--app-accent) !important;
   border-radius: 12px !important;
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
+  font-weight: 700 !important;
 }}
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] *,
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] span,
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] p {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: 1 !important;
+.stButton > button *, .stDownloadButton > button * {{
+  color: var(--app-on-accent) !important;
+  -webkit-text-fill-color: var(--app-on-accent) !important;
 }}
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button {{
+.stButton > button:focus-visible, .stDownloadButton > button:focus-visible,
+.stApp input:focus-visible, .stApp textarea:focus-visible,
+.stApp [role="tab"]:focus-visible {{
+  outline: 2px solid var(--app-accent-2) !important;
+  outline-offset: 3px !important;
+}}
+/* Workspace navigation retains clear spacing and a visible selected state. */
+div[data-testid="stTabs"] {{ margin-top: 1.25rem; }}
+div[data-testid="stTabs"] [role="tablist"] {{
+  display: flex !important;
+  align-items: center !important;
+  gap: .7rem !important;
+  padding: .75rem !important;
+  margin: .35rem 0 1.25rem !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 18px !important;
+  background: var(--app-surface) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-wrap: nowrap !important;
+}}
+div[data-testid="stTabs"] button[role="tab"] {{
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: .7rem 1rem !important;
+  border-radius: 12px !important;
+  color: var(--app-fg) !important;
   background: transparent !important;
-  border: 0 !important;
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  box-shadow: none !important;
+  border: 1px solid transparent !important;
+  font-weight: 650 !important;
 }}
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button svg,
-[data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] svg {{
-  color: {fg} !important;
-  fill: {fg} !important;
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-2)) !important;
+  color: var(--app-on-accent) !important;
+  border-color: var(--app-accent) !important;
 }}
-
-/* LAST-WINS theme surfaces for Streamlit controls. Keep these after all component rules. */
-html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
-html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  color: {fg} !important;
-  border: 1px solid {accent} !important;
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {{
+  color: var(--app-on-accent) !important;
+  -webkit-text-fill-color: var(--app-on-accent) !important;
 }}
-html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] *,
-html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] *,
-html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] *,
-html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: 1 !important;
+/* Keep tables, charts and status panels inside the active theme. */
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stTable"],
+.stApp [data-testid="stMetric"],
+.stApp [data-testid="stExpander"],
+.stApp [data-testid="stAlert"] {{
+  border-color: var(--app-border) !important;
 }}
-html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] svg,
-html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] svg {{
-  fill: {fg} !important;
-  color: {fg} !important;
+.stApp [data-testid="stMetric"] {{
+  background: linear-gradient(145deg, var(--app-surface-raised), var(--app-surface)) !important;
 }}
-/* Streamlit uploaded-file row: force the chip and every text wrapper to the active palette. */
-html body [data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
-html body [data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  border: 1px solid {accent} !important;
-  border-radius: 10px !important;
+@media (max-width: 760px) {{
+  div[data-testid="stTabs"] [role="tablist"] {{ gap: .45rem !important; padding: .55rem !important; }}
+  div[data-testid="stTabs"] button[role="tab"] {{ padding: .58rem .78rem !important; font-size: .78rem !important; }}
 }}
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] *,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] span,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] p,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] small {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: 1 !important;
-}}
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button {{
-  background: transparent !important;
-  color: {fg} !important;
-  border: 0 !important;
-}}
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button svg {{
-  color: {fg} !important;
-  fill: {fg} !important;
-}}
-
-
-/* Final palette lock: neutralise Streamlit's inherited dark surfaces inside controls. */
-html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"],
-html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"],
-html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"],
-html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  color: {fg} !important;
-  border-color: {accent} !important;
-}}
-html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
-html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-}}
-html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
-html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
-html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div,
-html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div {{
-  background: transparent !important;
-  background-color: transparent !important;
-}}
-html body .stApp [data-baseweb="select"] *,
-html body [data-testid="stSidebar"] [data-baseweb="select"] * {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: 1 !important;
-}}
-html body .stApp [data-baseweb="select"] svg,
-html body [data-testid="stSidebar"] [data-baseweb="select"] svg {{
-  color: {fg} !important;
-  fill: {fg} !important;
-}}
-/* Popovers are rendered in a portal; set both the menu surface and each option. */
-html body [data-baseweb="popover"],
-html body [data-baseweb="popover"] > div,
-html body [data-baseweb="menu"],
-html body [data-testid="stSelectboxVirtualDropdown"],
-html body [data-testid="stMultiSelectVirtualDropdown"],
-html body [role="listbox"] {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  color: {fg} !important;
-  border-color: {accent} !important;
-}}
-html body [data-baseweb="popover"] [role="option"],
-html body [data-baseweb="menu"] [role="option"],
-html body [role="listbox"] [role="option"],
-html body [data-testid="stSelectboxVirtualDropdown"] *,
-html body [data-testid="stMultiSelectVirtualDropdown"] * {{
-  background-color: {bg} !important;
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: 1 !important;
-}}
-html body [data-baseweb="popover"] [role="option"]:hover,
-html body [data-baseweb="popover"] [role="option"][aria-selected="true"],
-html body [data-baseweb="menu"] [role="option"]:hover,
-html body [data-baseweb="menu"] [role="option"][aria-selected="true"] {{
-  background: {accent} !important;
-  color: {accent_text} !important;
-  -webkit-text-fill-color: {accent_text} !important;
-}}
-/* Uploaded-file name chip: its nested Streamlit wrapper was retaining a dark fill. */
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] {{
-  background: {bg} !important;
-  background-color: {bg} !important;
-  border: 1px solid {accent} !important;
-  border-radius: 10px !important;
-  color: {fg} !important;
-}}
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div > div,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stMarkdownContainer"] {{
-  background: transparent !important;
-  background-color: transparent !important;
-}}
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] *,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] span,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] p,
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] small {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: 1 !important;
-}}
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button {{
-  background: transparent !important;
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  border: 0 !important;
-}}
-html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button svg {{
-  color: {fg} !important;
-  fill: {fg} !important;
-}}
-/* Keep native inputs, labels and uploader instructions readable in every visual identity. */
-html body .stApp input,
-html body .stApp textarea,
-html body [data-testid="stSidebar"] input,
-html body [data-testid="stSidebar"] textarea {{
-  background-color: {bg} !important;
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  border-color: {accent} !important;
-}}
-html body .stApp input::placeholder,
-html body .stApp textarea::placeholder {{
-  color: {fg} !important;
-  -webkit-text-fill-color: {fg} !important;
-  opacity: .68 !important;
+@media (prefers-reduced-motion: reduce) {{
+  .stApp:after, .orbit {{ animation: none !important; }}
+  .stButton > button, .stDownloadButton > button {{ transition: none !important; }}
 }}
 </style>""",unsafe_allow_html=True)
 
