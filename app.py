@@ -783,11 +783,11 @@ if uploads:
 elif st.session_state.get("demo"):
     df=pd.read_csv("sample_data/retail_sales_sample.csv"); source_name="Synthetic retail demo"
 else:
-    if st.button("Explore the synthetic retail demo",type="primary"):
-        st.session_state.demo=True
-        st.rerun()
-    st.markdown('<div class="upload-guidance">← Upload an Excel or CSV file from the sidebar, or explore the synthetic retail demo above to see the dashboards and insights in action.</div>', unsafe_allow_html=True)
-    st.stop()
+    # Open the workspace with a clearly labelled sample dataset so all analytics
+    # navigation is immediately visible before the user uploads their own file.
+    df=pd.read_csv("sample_data/retail_sales_sample.csv")
+    source_name="Synthetic retail demo"
+    st.info("Preview mode: exploring the synthetic retail dataset. Upload your own Excel or CSV file from the sidebar at any time to analyse your data.")
 
 if df.empty:
     st.error("This dataset contains no rows."); st.stop()
