@@ -389,6 +389,30 @@ body header.stAppHeader [role="button"] svg {{
   fill: var(--app-fg) !important;
   stroke: var(--app-fg) !important;
 }}
+/* Toolbar glyphs often set their own fill on nested paths, so style the paths too. */
+body [data-testid="stHeader"] button svg *,
+body [data-testid="stToolbar"] button svg *,
+body header.stAppHeader button svg *,
+body [data-testid="stHeader"] [role="button"] svg *,
+body [data-testid="stToolbar"] [role="button"] svg *,
+body header.stAppHeader [role="button"] svg * {{
+  fill: var(--app-fg) !important;
+  stroke: var(--app-fg) !important;
+  color: var(--app-fg) !important;
+}}
+body [data-testid="stAppToolbar"] button,
+body [data-testid="stAppToolbar"] [role="button"] {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
+}}
+body [data-testid="stAppToolbar"] button svg,
+body [data-testid="stAppToolbar"] [role="button"] svg,
+body [data-testid="stAppToolbar"] button svg *,
+body [data-testid="stAppToolbar"] [role="button"] svg * {{
+  fill: var(--app-fg) !important;
+  stroke: var(--app-fg) !important;
+  color: var(--app-fg) !important;
+}}
 body [data-testid="stHeader"] button:hover,
 body [data-testid="stToolbar"] button:hover,
 body header.stAppHeader button:hover,
