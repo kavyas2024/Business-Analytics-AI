@@ -335,6 +335,68 @@ body [data-testid="stFileUploaderFile"] svg {{
   color: var(--app-fg) !important;
   fill: var(--app-fg) !important;
 }}
+/* File-uploader action buttons are outside Streamlit's normal stButton wrapper. */
+.stApp [data-testid="stFileUploaderDropzone"] button,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {{
+  color: var(--app-on-accent) !important;
+  -webkit-text-fill-color: var(--app-on-accent) !important;
+  background: linear-gradient(135deg, var(--app-accent), var(--app-accent-2)) !important;
+  border: 1px solid var(--app-accent) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}}
+.stApp [data-testid="stFileUploaderDropzone"] button *,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button * {{
+  color: var(--app-on-accent) !important;
+  -webkit-text-fill-color: var(--app-on-accent) !important;
+}}
+.stApp [data-testid="stFileUploaderDropzone"] button:hover,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover {{
+  filter: brightness(1.08);
+}}
+/* Streamlit's app toolbar sits outside the normal themed content blocks. */
+body [data-testid="stHeader"],
+body header.stAppHeader {{
+  color: var(--app-fg) !important;
+  background: transparent !important;
+}}
+body [data-testid="stHeader"] button,
+body [data-testid="stToolbar"] button,
+body header.stAppHeader button,
+body [data-testid="stHeader"] [role="button"],
+body [data-testid="stToolbar"] [role="button"],
+body header.stAppHeader [role="button"] {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
+  background: transparent !important;
+}}
+body [data-testid="stHeader"] button *,
+body [data-testid="stToolbar"] button *,
+body header.stAppHeader button *,
+body [data-testid="stHeader"] [role="button"] *,
+body [data-testid="stToolbar"] [role="button"] *,
+body header.stAppHeader [role="button"] * {{
+  color: var(--app-fg) !important;
+  -webkit-text-fill-color: var(--app-fg) !important;
+}}
+body [data-testid="stHeader"] button svg,
+body [data-testid="stToolbar"] button svg,
+body header.stAppHeader button svg,
+body [data-testid="stHeader"] [role="button"] svg,
+body [data-testid="stToolbar"] [role="button"] svg,
+body header.stAppHeader [role="button"] svg {{
+  color: var(--app-fg) !important;
+  fill: var(--app-fg) !important;
+  stroke: var(--app-fg) !important;
+}}
+body [data-testid="stHeader"] button:hover,
+body [data-testid="stToolbar"] button:hover,
+body header.stAppHeader button:hover,
+body [data-testid="stHeader"] [role="button"]:hover,
+body [data-testid="stToolbar"] [role="button"]:hover,
+body header.stAppHeader [role="button"]:hover {{
+  background: var(--app-surface-raised) !important;
+}}
 /* Accent actions use a computed foreground; neutral controls keep the theme foreground. */
 .stButton > button, .stDownloadButton > button {{
   color: var(--app-on-accent) !important;
