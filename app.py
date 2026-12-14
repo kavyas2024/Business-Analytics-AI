@@ -705,6 +705,120 @@ html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] butt
   fill: {fg} !important;
 }}
 
+
+/* Final palette lock: neutralise Streamlit's inherited dark surfaces inside controls. */
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"],
+html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"],
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"],
+html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  color: {fg} !important;
+  border-color: {accent} !important;
+}}
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+}}
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+html body [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div,
+html body [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div {{
+  background: transparent !important;
+  background-color: transparent !important;
+}}
+html body .stApp [data-baseweb="select"] *,
+html body [data-testid="stSidebar"] [data-baseweb="select"] * {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: 1 !important;
+}}
+html body .stApp [data-baseweb="select"] svg,
+html body [data-testid="stSidebar"] [data-baseweb="select"] svg {{
+  color: {fg} !important;
+  fill: {fg} !important;
+}}
+/* Popovers are rendered in a portal; set both the menu surface and each option. */
+html body [data-baseweb="popover"],
+html body [data-baseweb="popover"] > div,
+html body [data-baseweb="menu"],
+html body [data-testid="stSelectboxVirtualDropdown"],
+html body [data-testid="stMultiSelectVirtualDropdown"],
+html body [role="listbox"] {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  color: {fg} !important;
+  border-color: {accent} !important;
+}}
+html body [data-baseweb="popover"] [role="option"],
+html body [data-baseweb="menu"] [role="option"],
+html body [role="listbox"] [role="option"],
+html body [data-testid="stSelectboxVirtualDropdown"] *,
+html body [data-testid="stMultiSelectVirtualDropdown"] * {{
+  background-color: {bg} !important;
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: 1 !important;
+}}
+html body [data-baseweb="popover"] [role="option"]:hover,
+html body [data-baseweb="popover"] [role="option"][aria-selected="true"],
+html body [data-baseweb="menu"] [role="option"]:hover,
+html body [data-baseweb="menu"] [role="option"][aria-selected="true"] {{
+  background: {accent} !important;
+  color: {accent_text} !important;
+  -webkit-text-fill-color: {accent_text} !important;
+}}
+/* Uploaded-file name chip: its nested Streamlit wrapper was retaining a dark fill. */
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] {{
+  background: {bg} !important;
+  background-color: {bg} !important;
+  border: 1px solid {accent} !important;
+  border-radius: 10px !important;
+  color: {fg} !important;
+}}
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] > div > div,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stMarkdownContainer"] {{
+  background: transparent !important;
+  background-color: transparent !important;
+}}
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] *,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] span,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] p,
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] small {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: 1 !important;
+}}
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button {{
+  background: transparent !important;
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  border: 0 !important;
+}}
+html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] button svg {{
+  color: {fg} !important;
+  fill: {fg} !important;
+}}
+/* Keep native inputs, labels and uploader instructions readable in every visual identity. */
+html body .stApp input,
+html body .stApp textarea,
+html body [data-testid="stSidebar"] input,
+html body [data-testid="stSidebar"] textarea {{
+  background-color: {bg} !important;
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  border-color: {accent} !important;
+}}
+html body .stApp input::placeholder,
+html body .stApp textarea::placeholder {{
+  color: {fg} !important;
+  -webkit-text-fill-color: {fg} !important;
+  opacity: .68 !important;
+}}
 </style>""",unsafe_allow_html=True)
 
 # Keep the analytics workspace controls above the fold; the large decorative
