@@ -205,8 +205,8 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
   --app-accent: {accent};
   --app-accent-2: {accent2};
   --app-on-accent: {accent_text};
-  --app-surface: {theme === "Modern Minimal" ? "#FFFFFF" : theme === "Luxury Professional" ? "#191A1D" : "#11182A"};
-  --app-surface-raised: {theme === "Modern Minimal" ? "#E9EDF5" : theme === "Luxury Professional" ? "#242528" : "#192238"};
+  --app-surface: { "#FFFFFF" if theme == "Modern Minimal" else "#191A1D" if theme == "Luxury Professional" else "#11182A" };
+  --app-surface-raised: { "#E9EDF5" if theme == "Modern Minimal" else "#242528" if theme == "Luxury Professional" else "#192238" };
   --app-border: {accent}66;
 }}
 html, body, .stApp {{ color: var(--app-fg); }}
