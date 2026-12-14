@@ -209,6 +209,7 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
   --app-surface: { "#FFFFFF" if theme == "Modern Minimal" else "#191A1D" if theme == "Luxury Professional" else "#11182A" };
   --app-surface-raised: { "#E9EDF5" if theme == "Modern Minimal" else "#242528" if theme == "Luxury Professional" else "#192238" };
   --app-border: {accent}66;
+  --app-toolbar-icon-filter: { "brightness(0) invert(0.12)" if theme == "Modern Minimal" else "brightness(0) invert(1)" };
 }}
 html, body, .stApp {{ color: var(--app-fg); }}
 .stApp {{ color-scheme: { "light" if theme == "Modern Minimal" else "dark" }; }}
@@ -363,12 +364,15 @@ body header.stAppHeader {{
 body [data-testid="stHeader"] button,
 body [data-testid="stToolbar"] button,
 body header.stAppHeader button,
+body [data-testid="stAppToolbar"] button,
 body [data-testid="stHeader"] [role="button"],
 body [data-testid="stToolbar"] [role="button"],
-body header.stAppHeader [role="button"] {{
+body header.stAppHeader [role="button"],
+body [data-testid="stAppToolbar"] [role="button"] {{
   color: var(--app-fg) !important;
   -webkit-text-fill-color: var(--app-fg) !important;
   background: transparent !important;
+  border-color: transparent !important;
 }}
 body [data-testid="stHeader"] button *,
 body [data-testid="stToolbar"] button *,
@@ -382,36 +386,14 @@ body header.stAppHeader [role="button"] * {{
 body [data-testid="stHeader"] button svg,
 body [data-testid="stToolbar"] button svg,
 body header.stAppHeader button svg,
+body [data-testid="stAppToolbar"] button svg,
 body [data-testid="stHeader"] [role="button"] svg,
 body [data-testid="stToolbar"] [role="button"] svg,
-body header.stAppHeader [role="button"] svg {{
+body header.stAppHeader [role="button"] svg,
+body [data-testid="stAppToolbar"] [role="button"] svg {{
   color: var(--app-fg) !important;
-  fill: var(--app-fg) !important;
-  stroke: var(--app-fg) !important;
-}}
-/* Toolbar glyphs often set their own fill on nested paths, so style the paths too. */
-body [data-testid="stHeader"] button svg *,
-body [data-testid="stToolbar"] button svg *,
-body header.stAppHeader button svg *,
-body [data-testid="stHeader"] [role="button"] svg *,
-body [data-testid="stToolbar"] [role="button"] svg *,
-body header.stAppHeader [role="button"] svg * {{
-  fill: var(--app-fg) !important;
-  stroke: var(--app-fg) !important;
-  color: var(--app-fg) !important;
-}}
-body [data-testid="stAppToolbar"] button,
-body [data-testid="stAppToolbar"] [role="button"] {{
-  color: var(--app-fg) !important;
-  -webkit-text-fill-color: var(--app-fg) !important;
-}}
-body [data-testid="stAppToolbar"] button svg,
-body [data-testid="stAppToolbar"] [role="button"] svg,
-body [data-testid="stAppToolbar"] button svg *,
-body [data-testid="stAppToolbar"] [role="button"] svg * {{
-  fill: var(--app-fg) !important;
-  stroke: var(--app-fg) !important;
-  color: var(--app-fg) !important;
+  filter: var(--app-toolbar-icon-filter) !important;
+  opacity: 1 !important;
 }}
 body [data-testid="stHeader"] button:hover,
 body [data-testid="stToolbar"] button:hover,
