@@ -707,45 +707,12 @@ html body [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] butt
 
 </style>""",unsafe_allow_html=True)
 
-# Focus the entry screen on a visual analytics workspace, not a generic landing page.
-st.markdown(f"""
-<div class="analytics-hero">
-  <div class="analytics-hero-copy">
-    <div class="workspace-eyebrow">BUSINESS ANALYTICS AI · {theme.upper()}</div>
-    <div class="hero-chip"><span class="pulse-dot"></span> DATA TO DECISIONS</div>
-    <h1>Turn raw data into <span>clear direction.</span></h1>
-    <p>Explore performance, uncover patterns, understand what changed and prepare your next business decision.</p>
-    <div class="hero-capabilities">
-      <span>✦ Automated analysis</span><span>◈ Interactive dashboards</span><span>↗ Forecasts & reports</span>
-    </div>
-  </div>
-  <div class="analytics-visual" aria-hidden="true">
-    <div class="visual-topline"><span>INSIGHT OVERVIEW</span><span class="live-mark">● WORKSPACE</span></div>
-    <div class="visual-metrics">
-      <div class="visual-metric"><small>PERFORMANCE</small><b class="metric-spark">↗</b><i></i></div>
-      <div class="visual-metric"><small>TRENDS</small><b class="metric-spark">⌁</b><i></i></div>
-      <div class="visual-metric"><small>OPPORTUNITY</small><b class="metric-spark">✧</b><i></i></div>
-    </div>
-    <div class="visual-chart">
-      <div class="chart-label"><span>BUSINESS SIGNALS</span><span>LIVE VIEW</span></div>
-      <svg viewBox="0 0 520 176" role="presentation">
-        <defs><linearGradient id="areaGlow" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="{accent}" stop-opacity=".38"/><stop offset="100%" stop-color="{accent}" stop-opacity="0"/></linearGradient></defs>
-        <path d="M0 34H520 M0 78H520 M0 122H520 M0 166H520" class="chart-grid"/>
-        <path d="M0 142 C42 132 54 108 92 116 S145 134 182 94 S236 108 274 76 S334 90 368 54 S426 70 460 36 S495 48 520 18 L520 176 L0 176Z" fill="url(#areaGlow)"/>
-        <path d="M0 142 C42 132 54 108 92 116 S145 134 182 94 S236 108 274 76 S334 90 368 54 S426 70 460 36 S495 48 520 18" class="chart-line"/>
-        <circle cx="368" cy="54" r="5" class="chart-point"/><circle cx="460" cy="36" r="5" class="chart-point"/>
-      </svg>
-      <div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-    <div class="visual-footer"><span>DATA</span><b>→</b><span>INSIGHTS</span><b>→</b><span>ACTION</span></div>
-  </div>
-</div>
-<div class="workflow-strip">
-  <div><span>01</span><b>Upload</b><small>Bring your Excel or CSV data</small></div>
-  <div><span>02</span><b>Understand</b><small>Explore KPIs, patterns and segments</small></div>
-  <div><span>03</span><b>Move forward</b><small>Forecast and create reports</small></div>
-</div>
-""", unsafe_allow_html=True)
+# Keep the analytics workspace controls above the fold; the large decorative
+# landing hero previously pushed the navigation far below the visible screen.
+st.markdown(
+    '<div class="workspace-compact-header"><div class="workspace-eyebrow">BUSINESS ANALYTICS AI · LIVE WORKSPACE</div><h1>Business Analytics Workspace</h1><p>Explore your data, insights, forecasts and decision-ready reports.</p></div>',
+    unsafe_allow_html=True,
+)
 
 if uploads:
     intake = profile_uploads(uploads)
