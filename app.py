@@ -395,6 +395,11 @@ body [data-testid="stAppToolbar"] [role="button"] svg {{
   filter: var(--app-toolbar-icon-filter) !important;
   opacity: 1 !important;
 }}
+/* Streamlit host actions use a CSS background image instead of an SVG icon. */
+body [data-testid="stToolbarActionButtonIcon"] {{
+  filter: var(--app-toolbar-icon-filter) !important;
+  opacity: 1 !important;
+}}
 body [data-testid="stHeader"] button:hover,
 body [data-testid="stToolbar"] button:hover,
 body header.stAppHeader button:hover,
