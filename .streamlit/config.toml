@@ -4,5 +4,8 @@ port = 8501
 enableCORS = false
 
 [theme]
-base = "dark"
-primaryColor = "#8B7CFF"
+base = "light"
+primaryColor = "#5865D9"
+backgroundColor = "#F4F6FA"
+secondaryBackgroundColor = "#E8ECF7"
+textColor = "#172033"
