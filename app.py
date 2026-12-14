@@ -714,6 +714,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report,excel_report=st.tabs(["◫  Overview","◈  Analytics","⌕  Explore data","✧  Insights","↗  Forecast lab","ƒx  AI calculations","▤  Copilot","◎  Ask AI","◉  3D lab","▧  Pitch deck","▤  PDF report","▦  Excel report"])
+
 if uploads:
     intake = profile_uploads(uploads)
     st.markdown("### Bulk intake queue")
@@ -805,7 +807,7 @@ if template_upload is not None:
                         st.error(f"Template was not changed: {exc}")
         except Exception as exc:
             st.error(f"Unable to inspect the template: {exc}")
-overview,universal,explore,insights,forecast,calculations,copilot,ask,three_d,deck,pdf_report,excel_report=st.tabs(["◫  Overview","◈  Analytics","⌕  Explore data","✧  Insights","↗  Forecast lab","ƒx  AI calculations","▤  Copilot","◎  Ask AI","◉  3D lab","▧  Pitch deck","▤  PDF report","▦  Excel report"])
+
 
 with overview:
     st.markdown(f"""
