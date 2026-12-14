@@ -199,7 +199,7 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
 
 /* Single source of truth for theme-aware component surfaces and typography. */
 :root {{
-  color-scheme: ${theme === "Modern Minimal" ? "light" : "dark"};
+  color-scheme: { "light" if theme == "Modern Minimal" else "dark" };
   --app-bg: {bg};
   --app-fg: {fg};
   --app-accent: {accent};
@@ -210,7 +210,7 @@ a{{text-decoration-thickness:1px;text-underline-offset:3px}}
   --app-border: {accent}66;
 }}
 html, body, .stApp {{ color: var(--app-fg); }}
-.stApp {{ color-scheme: ${theme === "Modern Minimal" ? "light" : "dark"}; }}
+.stApp {{ color-scheme: { "light" if theme == "Modern Minimal" else "dark" }; }}
 .stApp p, .stApp li, .stApp label, .stApp small,
 .stApp [data-testid="stMarkdownContainer"] *,
 .stApp [data-testid="stCaptionContainer"] *,
